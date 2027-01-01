@@ -1,8 +1,9 @@
 #!/usr/bin/env node
-// Baut die Web-App: node werkzeug/webapp.js [Zielordner]   (ohne Angabe: webapp/)
+// Baut die Web-App: node werkzeug/webapp.js [Zielordner] [--konto]   (ohne Angabe: webapp/)
+// --konto: Fassung für den eigenen Server (Ordner server/) mit Familienkonto, Abgleich und KI-Hilfe.
 // Der Zielordner ist danach vollständig und kann so, wie er ist, auf jeden Webspace mit https.
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
-const W = path.join(__dirname, '..'), V = path.join(__dirname, 'web'), Z = path.resolve(process.argv[2] || path.join(W, 'webapp')), MARKE = '.tueftelheft-webapp';
+const W = path.join(__dirname, '..'), V = path.join(__dirname, 'web'), KONTO = process.argv.includes('--konto'), Z = path.resolve(process.argv.slice(2).find(a => !a.startsWith('--')) || path.join(W, 'webapp')), MARKE = '.tueftelheft-webapp';
 const kurz = (d, n) => crypto.createHash('sha256').update(d).digest('hex').slice(0, n), lies = (...p) => fs.readFileSync(path.join(...p));
 
 // Nur einen Ordner leeren, den dieses Skript selbst angelegt hat
@@ -15,10 +16,10 @@ const BEILAGEN = ['manifest.webmanifest', 'symbol-180.png', 'symbol-192.png', 's
 const ton = Object.fromEntries(fs.readdirSync(path.join(W, 'ton')).filter(f => f.endsWith('.m4a')).sort().map(f => [f.slice(0, -4), kurz(lies(W, 'ton', f), 10)]));
 const mb = Math.round(Object.keys(ton).reduce((s, id) => s + fs.statSync(path.join(W, 'ton', `${id}.m4a`)).size, 0) / 1e6);
 const vorlage = lies(V, 'sw.js').toString();
-const stand = kurz([html, lies(W, 'styles.css'), ...skripte.map(s => lies(W, s)), ...BEILAGEN.map(b => lies(V, b)), vorlage, JSON.stringify(ton)].join('\n'), 12);
+const stand = kurz([html, lies(W, 'styles.css'), ...skripte.map(s => lies(W, s)), ...BEILAGEN.map(b => lies(V, b)), vorlage, KONTO, JSON.stringify(ton)].join('\n'), 12);
 
 const kopf = `<meta name="tueftelheft-web" content="${stand}" data-mb="${mb}">
-<meta name="robots" content="noindex">
+${KONTO ? '<meta name="tueftelheft-konto" content="1">\n' : ''}<meta name="robots" content="noindex">
 <meta name="theme-color" content="#f8faff">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">

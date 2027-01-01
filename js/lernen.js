@@ -7,7 +7,8 @@
   const PUNKTE = { gleich: 10, spaeter: 5, gezeigt: 2 };
   const TITEL = ['Kritzelstift', 'Buntstift', 'Zeichenstift', 'Füller', 'Zirkel', 'Geodreieck', 'Rechenschieber', 'Formelsammlung', 'Sternkarte', 'Großes Tüftelheft'];
 
-  const neu = () => ({ v: 2, ab1: true, start: false, name: '', level: 0, runde: 3, vorlesen: false, ton: true, flott: false, effekte: true, stars: {}, kurse: {}, xp: 0, tage: {}, abz: {}, geuebt: 0, pausen: 0, pause: null, bilder: [], wunsch: { text: '', alle: 5, ab: 0 },
+  const kennung = () => Array.from({ length: 3 }, () => Math.random().toString(36).slice(2, 8)).join('').slice(0, 16); // daran erkennt der Abgleich ein Kind auf allen Geräten wieder
+  const neu = () => ({ v: 2, ab1: true, id: kennung(), start: false, name: '', level: 0, runde: 3, vorlesen: false, ton: true, flott: false, effekte: true, stars: {}, kurse: {}, xp: 0, tage: {}, abz: {}, geuebt: 0, pausen: 0, pause: null, bilder: [], wunsch: { text: '', alle: 5, ab: 0 },
     klasse: 0, mag: [], thema: '', f: {}, fehler: {}, wege: leer(), zuletzt: [], diagnose: [], geprueft: false, ki: true, mission: null, konto: [] });
   const leer = () => ({ clip: { n: 0, ok: 0 }, zeig: { n: 0, ok: 0 }, anders: { n: 0, ok: 0 } });
   const zahl = (x, a, b, sonst) => Number.isFinite(x) ? Math.max(a, Math.min(b, x)) : sonst;
@@ -26,6 +27,7 @@
     const s = neu();
     if (roh && typeof roh === 'object' && roh.v === 2) { for (const k in s) if (typeof roh[k] === typeof s[k] && roh[k] !== null) s[k] = roh[k];
       if (!roh.ab1) s.level = Math.min(5, Math.max(0, Math.round(s.level)) + 2); // Stand von vor der Grundschule: Stufe 0 war Klasse 5/6
+      if (!/^[a-z0-9]{6,16}$/.test(s.id)) s.id = kennung();
       s.bilder = Array.isArray(s.bilder) ? s.bilder.filter(n => Number.isInteger(n) && n >= 0) : []; s.wunsch = { text: String(s.wunsch.text || '').slice(0, 40), alle: [3, 5, 10].includes(s.wunsch.alle) ? s.wunsch.alle : 5, ab: Number.isInteger(s.wunsch.ab) ? s.wunsch.ab : 0 }; s.mission = globalThis.Mission?.laden(roh.mission) || null; s.konto = globalThis.Mission?.ladenKonto(roh.konto) || []; return fertigkeiten(s); }
     if (alt && alt.stars) { s.level = 2; s.stars = { ...alt.stars }; for (const id in s.stars) { const c = id.split('/')[0], k = kurs(s, c); k.m = Math.max(k.m, s.stars[id] / 4); k.n += 4; } }
     return s;
