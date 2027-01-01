@@ -27,3 +27,6 @@ __pycache__/
 *.p8
 *.p12
 *.mobileprovision
+
+# Server
+node_modules/

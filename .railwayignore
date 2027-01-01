@@ -1,0 +1,14 @@
+.git
+.claude
+app
+archiv
+tests
+webapp
+Tüftelheft.app
+werkzeug/grundschule
+werkzeug/gegenlesen
+node_modules
+server/node_modules
+server/test
+.env*
+server/.env*
