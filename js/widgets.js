@@ -103,7 +103,7 @@
     choice(t, el) {
       let pick = null;
       const pic = document.createElement('div'); el.append(pic); picture(t.sim ? { k: 'sim' } : t.pic, pic);
-      const box = document.createElement('div'); box.className = 'options' + (t.options.every(o => o.length < 16) ? ' short' : ''); box.setAttribute('role', 'radiogroup'); el.append(box);
+      const box = document.createElement('div'); const kurz = t.options.every(o => o.length < 16); box.className = 'options' + (kurz ? ' short' : '') + (kurz && t.options.some(o => o.length >= 12) ? ' lang' : ''); box.setAttribute('role', 'radiogroup'); el.append(box);
       box.innerHTML = t.options.map((o, i) => `<button class="option" role="radio" aria-checked="false" data-i="${i}">${fmt(o)}</button>`).join('');
       const set = i => { pick = i; box.querySelectorAll('button').forEach((b, j) => b.setAttribute('aria-checked', j === i)); };
       on(box, 'button', b => set(+b.dataset.i));

@@ -70,20 +70,20 @@
         const art = s === 3 ? aus(r, ['null', 'rechner']) : s === 2 ? 'luecke' : 'voll', E = art === 'null' ? 0 : z(r, 1, 9);
         const C = art === 'voll' ? aus(r, [10 * z(r, 1, 9), z(r, 11, 99)]) : art === 'luecke' ? z(r, 1, 9) : art === 'rechner' ? 10 * z(r, 1, 9) : aus(r, [z(r, 1, 9), z(r, 11, 99)]), n = E * 100 + C;
         if (art === 'rechner') return zahl(`Der Taschenrechner zeigt ${E},${C / 10}. Gemeint sind Euro. Wie viele Cent sind das?`, n, 'ct', 'Der Rechner lässt die letzte Null weg. Die Cent haben aber zwei Plätze.', `${E},${C / 10} € sind ${eur(n)}. ${E} € sind ${E * 100} ct, dazu ${C} ct: ${n} ct.`, big(`${E},${C / 10}`), {
-          fallen: fal([E * 100 + C / 10, 'stelle', `${E},${C / 10} € heißt ${eur(n)}. Hinter dem Komma stehen also ${C} ct, nicht ${C / 10} ct.`], [E * 10 + C / 10, 'einheit', `${E} € sind ${E * 100} ct, nicht ${E * 10} ct.`]),
+          fallen: fal([E * 100 + C / 10, 'stelle', `Hinter dem Komma gehören zwei Stellen. Die ${C / 10} steht vorn. Welche Ziffer fehlt dahinter?`], [E * 10 + C / 10, 'einheit', 'Ein Euro hat 100 ct, nicht 10 ct. Rechne die Euro noch einmal um.']),
           schritte: [['Der Rechner lässt die letzte Null weg. Wie viele Cent stehen hinter dem Komma?', C], [`Wie viele Cent sind ${E} €?`, E * 100], ['Wie viele Cent sind es zusammen?', n]]
         });
         return zahl(`Wie viele Cent sind ${eur(n)}?`, n, 'ct', E ? 'Das Komma trennt Euro und Cent. Wie viele Cent ist 1 € wert?' : 'Vor dem Komma stehen die Euro. Wie viele sind es hier?', E ? `${E} € sind ${E * 100} ct. Dazu ${C} ct: ${n} ct.` : `Vor dem Komma steht 0, es ist also kein ganzer Euro dabei. Hinter dem Komma steht ${zw(C)}, also ${C} ct.`, big(eur(n)), {
-          fallen: fal(C < 10 && [E * 100 + C * 10, 'stelle', `Hinter dem Komma steht 0${C}. Das heißt ${C} ct, nicht ${C * 10} ct.`], E && C < 10 && [E * 10 + C, 'einheit', `${E} € sind ${E * 100} ct, nicht ${E * 10} ct.`],
-            E && C >= 10 && [E + C, 'operation', 'Du hast Euro und Cent zusammengezählt. Rechne die Euro erst in Cent um.'], E && C >= 10 && [E * 1000 + C, 'einheit', '1 € sind 100 ct, nicht 1 000 ct.'], E && C % 10 === 0 && [E * 10 + C / 10, 'einheit', `${E} € sind ${E * 100} ct, nicht ${E * 10} ct.`],
-            !E && C >= 10 && [C * 10, 'stelle', `Hinter dem Komma stehen genau die Cent: ${C} ct.`], !E && [100 + C, 'ablesen', 'Vor dem Komma steht eine 0. Es ist kein ganzer Euro dabei.']),
+          fallen: fal(C < 10 && [E * 100 + C * 10, 'stelle', `Hinter dem Komma steht 0${C}, nicht ${C}0. Wie viele Cent sind das?`], E && C < 10 && [E * 10 + C, 'einheit', 'Ein Euro hat 100 ct, nicht 10 ct. Rechne die Euro noch einmal um.'],
+            E && C >= 10 && [E + C, 'operation', 'Du hast Euro und Cent zusammengezählt. Rechne die Euro erst in Cent um.'], E && C >= 10 && [E * 1000 + C, 'einheit', '1 € sind 100 ct, nicht 1 000 ct.'], E && C % 10 === 0 && [E * 10 + C / 10, 'einheit', 'Ein Euro hat 100 ct, nicht 10 ct. Rechne die Euro noch einmal um.'],
+            !E && C >= 10 && [C * 10, 'stelle', 'Das ist eine Null zu viel. Hinter dem Komma stehen genau die Cent.'], !E && [100 + C, 'ablesen', 'Vor dem Komma steht eine 0. Es ist kein ganzer Euro dabei.']),
           ...(E ? { schritte: [[`Wie viele Cent sind ${E} €?`, E * 100], ['Wie viele Cent stehen hinter dem Komma?', C], ['Wie viele Cent sind es zusammen?', n]] } : {})
         });
       },
       // Euro und Cent → Betrag mit Komma
       (s, r) => {
         const E = s === 3 && r() < .5 ? 0 : z(r, 1, 9), C = s === 1 ? z(r, 11, 99) : s === 2 ? aus(r, [z(r, 1, 9), z(r, 1, 9), 10 * z(r, 1, 9)]) : aus(r, [z(r, 1, 9), z(r, 11, 99)]), n = E * 100 + C, inCent = s > 1 && (!E || r() < .5);
-        const fallen = fal(C < 10 && [E + C / 10, 'stelle', `${E},${C} € wären ${E} € und ${C}0 ct. Vor die ${C} gehört eine Null: ${eur(n)}.`], !E && C >= 10 && [C / 10, 'stelle', `${C} ct sind weniger als 1 €. Vor dem Komma steht deshalb eine 0.`],
+        const fallen = fal(C < 10 && [E + C / 10, 'stelle', `${E},${C} € wären ${E} € und ${C}0 ct. Wie schreibst du nur ${C} ct hinter das Komma?`], !E && C >= 10 && [C / 10, 'stelle', `${C} ct sind weniger als 1 €. Vor dem Komma steht deshalb eine 0.`],
           [n, 'einheit', 'Das ist der Betrag in Cent. Gefragt sind Euro mit Komma.'], inCent && n >= 100 && [n / 10, 'stelle', 'Die Cent haben zwei Plätze. Das Komma gehört vor die letzten zwei Ziffern.']);
         const why = `${E ? `${E} €` : 'Kein ganzer Euro, also 0'} vor dem Komma, ${C} ct dahinter${C < 10 ? ' mit einer Null davor' : ''}: ${eur(n)}.`;
         return inCent ? zahl(`Wie viel Euro sind ${n} ct? Schreibe mit Komma.`, n / 100, '€', n < 100 ? 'Das ist weniger als 1 €. Was steht dann vor dem Komma?' : '100 ct sind 1 €. Das Komma kommt vor die letzten zwei Ziffern.', why, big(`${n} ct = ▢ €`), { fallen })
@@ -93,7 +93,7 @@
       (s, r) => {
         const E = s === 3 ? aus(r, [7, 12, 15, 18, 21, 25]) : z(r, 1, 6), C = s === 1 ? aus(r, [10, 20, 30, 50, 60, 70, 80]) : s === 2 ? aus(r, [1, 2, 3, 5, 6, 7, 15, 35, 55]) : aus(r, [2, 5, 7, 8, 25, 65]), n = E * 100 + C;
         return zahl('Wie viel Geld liegt hier? Schreibe den Betrag in Euro mit Komma.', n / 100, '€', 'Zähle erst die ganzen Euro, dann die Cent. Die Cent haben hinter dem Komma zwei Plätze.', `Es sind ${E} € und ${C} ct. Mit Komma: ${eur(n)}.`, geld(...stuecke(n)), {
-          fallen: fal(C < 10 && [E + C / 10, 'stelle', `${E},${C} € wären ${E} € und ${C}0 ct. Vor die ${C} gehört eine Null: ${eur(n)}.`], [E, 'schritt', `Die ${C} ct fehlen noch. Sie stehen hinter dem Komma.`], [E + C, 'operation', 'Euro und Cent darfst du nicht zusammenzählen. Das Komma hält sie auseinander.']),
+          fallen: fal(C < 10 && [E + C / 10, 'stelle', `${E},${C} € wären ${E} € und ${C}0 ct. Wie schreibst du nur ${C} ct hinter das Komma?`], [E, 'schritt', `Die ${C} ct fehlen noch. Sie stehen hinter dem Komma.`], [E + C, 'operation', 'Euro und Cent darfst du nicht zusammenzählen. Das Komma hält sie auseinander.']),
           schritte: [['Wie viele ganze Euro liegen da?', E], ['Wie viele Cent liegen da?', C], ['Wie heißt der Betrag in Euro mit Komma?', n / 100]]
         });
       }
@@ -154,7 +154,7 @@
         const viele = aus(r, s === 1 ? ['Brötchen', 'Äpfel', 'Bleistifte', 'Brezeln', 'Radiergummis', 'Sticker'] : ['Kugeln Eis', 'Hefte', 'Waffeln', 'Stickerhefte', 'Becher Kakao', 'Stifte']), n = s === 1 ? z(r, 2, 4) : s === 2 ? z(r, 2, 4) : z(r, 3, 5);
         const p = s === 1 ? 10 * z(r, 2, 9) : s === 2 ? 100 * z(r, 1, 2) + 10 * z(r, 1, 5) : 100 * z(r, 1, n === 3 ? 2 : 1) + aus(r, [15, 25, 35, 45, 55, 75, 95]), t = n * p, E = Math.floor(p / 100), C = p % 100;
         return zahl(`${n} ${viele} kosten je ${eur(p)}. Wie viel kosten sie zusammen?`, t / 100, '€', 'Rechne in Cent. Am Ende setzt du das Komma vor die letzten zwei Ziffern.', `${eur(p)} sind ${p} ct. ${n} · ${p} ct = ${tsd(t)} ct. Das sind ${eur(t)}.`, teile('?', eur(p), n), {
-          fallen: fal([t, 'einheit', 'Das ist der Betrag in Cent. Gefragt sind Euro mit Komma.'], [t / 10, 'stelle', `${n} · ${p} ct = ${tsd(t)} ct. Das Komma gehört vor die letzten zwei Ziffern.`], E && n * C >= 100 && [(n * E * 100 + n * C % 100) / 100, 'schritt', `${n} · ${C} ct sind ${n * C} ct. Daraus werden ganze Euro, die noch fehlen.`], [(p + n * 100) / 100, 'operation', `Der Preis ${eur(p)} kommt ${n}-mal vor. Das ist eine Mal-Aufgabe.`], [p / 100, 'ablesen', `Das ist der Preis für ein einziges Stück. Gefragt sind ${n}.`]),
+          fallen: fal([t, 'einheit', 'Das ist der Betrag in Cent. Gefragt sind Euro mit Komma.'], [t / 10, 'stelle', `Rechne ${n} · ${p} ct noch einmal. Das Komma gehört vor die letzten zwei Ziffern.`], E && n * C >= 100 && [(n * E * 100 + n * C % 100) / 100, 'schritt', `${n} · ${C} ct sind ${n * C} ct. Daraus werden ganze Euro, die noch fehlen.`], [(p + n * 100) / 100, 'operation', `Der Preis ${eur(p)} kommt ${n}-mal vor. Das ist eine Mal-Aufgabe.`], [p / 100, 'ablesen', `Das ist der Preis für ein einziges Stück. Gefragt sind ${n}.`]),
           schritte: [[`${eur(p)} sind ${p} ct. Wie viel ist ${n} · ${p}?`, t], ['Wie viel Euro sind das?', t / 100]]
         });
       }
@@ -195,7 +195,7 @@
           schritte: [['Bei wie vielen Millimetern endet der Streifen?', end], [`Er beginnt bei ${v * 10} mm. Wie viele Millimeter ist er lang?`, L]]
         });
         return zahl('Wie viele Millimeter ist der Streifen lang?', L, 'mm', 'Lies erst die ganzen Zentimeter ab. Zähle dann die kleinen Striche dahinter.', `Der Streifen reicht ${m === 1 ? '1 kleinen Strich' : `${m} kleine Striche`} über die ${c} hinaus. ${c} cm sind ${c * 10} mm, dazu ${m} mm: ${L} mm.`, pic, {
-          fallen: fal([c + m, 'einheit', `${c} cm sind ${c * 10} mm. Erst dann ${m === 1 ? 'kommt 1 mm' : `kommen die ${m} mm`} dazu.`], [c * 100 + m, 'einheit', '1 cm hat 10 mm, nicht 100 mm.'], [c * 10, 'schritt', `Zähle auch ${m === 1 ? 'den kleinen Strich' : `die ${m} kleinen Striche`} hinter der ${c}.`], [c, 'einheit', 'Das sind nur die ganzen Zentimeter. Gefragt sind Millimeter.']),
+          fallen: fal([c + m, 'einheit', `Rechne erst die Zentimeter in Millimeter um. Erst dann ${m === 1 ? 'kommt 1 mm' : `kommen die ${m} mm`} dazu.`], [c * 100 + m, 'einheit', '1 cm hat 10 mm, nicht 100 mm.'], [c * 10, 'schritt', `Hinter der ${c} geht der Streifen noch weiter. Zähle dort die kleinen Striche.`], [c, 'einheit', 'Das sind nur die ganzen Zentimeter. Gefragt sind Millimeter.']),
           schritte: [['Wie viele ganze Zentimeter sind es?', c], [`Wie viele Millimeter sind ${c} cm?`, c * 10], ['Zähle die kleinen Striche dazu. Wie viele Millimeter sind es?', L]]
         });
       },
@@ -204,7 +204,7 @@
         const c = s === 3 ? z(r, 10, 25) : z(r, 2, 9), m = z(r, 1, 9), n = c * 10 + m, art = s === 1 ? aus(r, ['cm', 'hin']) : s === 2 ? aus(r, ['rest', 'ganze']) : aus(r, ['hin', 'rest', 'ganze']);
         if (art === 'cm') return zahl(`Wie viele Millimeter sind ${c} cm?`, c * 10, 'mm', 'Wie viele Millimeter passen in 1 cm?', `1 cm sind 10 mm. ${c} cm sind ${c} · 10 mm = ${c * 10} mm.`, big(`${c} cm = ▢ mm`), { fallen: fal([c * 100, 'einheit', '1 cm hat 10 mm, nicht 100 mm.'], [c + 10, 'operation', `In jedem der ${c} cm stecken 10 mm. Das ist eine Mal-Aufgabe.`], [c, 'einheit', 'Millimeter sind kleiner als Zentimeter. Es müssen also mehr werden.']) });
         if (art === 'hin') return zahl(`Wie viele Millimeter sind ${c} cm ${m} mm?`, n, 'mm', 'Rechne erst die Zentimeter in Millimeter um.', `${c} cm sind ${c * 10} mm. Dazu ${m} mm: ${n} mm.`, big(`${c} cm ${m} mm = ▢ mm`), {
-          fallen: fal([c + m, 'einheit', `${c} cm sind ${c * 10} mm. Erst dann ${m === 1 ? 'kommt 1 mm' : `kommen die ${m} mm`} dazu.`], [c * 100 + m, 'einheit', '1 cm hat 10 mm, nicht 100 mm.'], [c * 10, 'schritt', m === 1 ? 'Es kommt noch 1 mm dazu.' : `Die ${m} mm kommen noch dazu.`]),
+          fallen: fal([c + m, 'einheit', `Rechne erst die Zentimeter in Millimeter um. Erst dann ${m === 1 ? 'kommt 1 mm' : `kommen die ${m} mm`} dazu.`], [c * 100 + m, 'einheit', '1 cm hat 10 mm, nicht 100 mm.'], [c * 10, 'schritt', m === 1 ? 'Das sind nur die Zentimeter. Der einzelne Millimeter kommt noch dazu.' : 'Das sind nur die Zentimeter. Die einzelnen Millimeter kommen noch dazu.']),
           schritte: [[`Wie viele Millimeter sind ${c} cm?`, c * 10], [`Dazu ${m === 1 ? 'kommt' : 'kommen'} ${m} mm. Wie viele sind es zusammen?`, n]]
         });
         if (art === 'rest') return zahl(`${n} mm sind ${c} cm und wie viele Millimeter?`, m, 'mm', `Wie viele Millimeter sind ${c} cm?`, `${c} cm sind ${c * 10} mm. Von ${n} mm bleiben ${n} − ${c * 10} = ${m} mm übrig.`, big(`${n} mm = ${c} cm ▢ mm`), { fallen: fal([c, 'begriff', 'Das sind die ganzen Zentimeter. Gefragt sind die Millimeter, die übrig bleiben.'], [n - c, 'einheit', `${c} cm sind ${c * 10} mm. Zieh ${c * 10} ab, nicht ${c}.`]) });
@@ -213,7 +213,7 @@
       // vergleichen
       (s, r) => {
         const A = s === 3 ? z(r, 101, 198) : z(r, 21, 98), B = Math.max(11, A + (s === 1 ? aus(r, [-12, -7, -4, 4, 7, 12]) : s === 2 ? aus(r, [-2, -1, 0, 1, 2]) : aus(r, [-10, -1, 0, 1, 10]))), c = Math.floor(A / 10), m = A % 10;
-        const a = m ? `${c} cm ${m} mm` : `${c} cm`, b = `${B} mm`, gleich = 'Beide sind gleich lang', satz = `${a} sind ${A} mm. Vergleiche das mit ${B} mm.`;
+        const a = m ? `${c} cm ${m} mm` : `${c} cm`, b = `${B} mm`, gleich = 'Beide sind gleich lang', satz = `Rechne ${a} erst in Millimeter um. Vergleiche dann mit ${B} mm.`;
         return wahl(r, `Was ist länger: ${a} oder ${b}?`, A > B ? a : A < B ? b : gleich, [[a, 'einheit', satz], [b, 'einheit', satz], [gleich, 'einheit', satz]], 'Rechne beide Längen in Millimeter um. Dann kannst du vergleichen.', `${c} cm sind ${c * 10} mm${m ? `, dazu ${m} mm: ${A} mm` : ''}. ${A > B ? `${A} mm sind mehr als ${B} mm.` : A < B ? `${B} mm sind mehr als ${A} mm.` : 'Beide Längen sind gleich.'}`, big([a, b]));
       }
     ]
@@ -255,7 +255,7 @@
       // vergleichen
       (s, r) => {
         const halb = r() < .4, L = halb ? 500 : 1000, l = halb ? 'ein halber Kilometer' : '1 km', a = s === 3 ? 100 * z(r, 2, halb ? 3 : 5) : 0, X = (s === 1 ? aus(r, halb ? [100, 250, 400, 600, 900] : [100, 500, 800, 990, 1200]) : s === 2 ? L + aus(r, [-50, -10, -1, 0, 10, 50]) : L + aus(r, [-100, -50, 0, 50, 100])), b = X - a;
-        const re = a ? `${a} m + ${b} m` : `${tsd(X)} m`, gleich = 'Beide sind gleich weit', satz = `${gross(l)} ${halb ? 'ist' : 'sind'} ${tsd(L)} m. Vergleiche das mit ${a ? `${a} m + ${b} m = ${tsd(X)} m` : `${tsd(X)} m`}.`;
+        const re = a ? `${a} m + ${b} m` : `${tsd(X)} m`, gleich = 'Beide sind gleich weit', satz = `Rechne erst in Meter um: Wie viele Meter ${halb ? 'ist' : 'sind'} ${l}? Vergleiche dann mit ${a ? `${a} m + ${b} m` : `${tsd(X)} m`}.`;
         return wahl(r, `Welcher Weg ist weiter: ${l} oder ${re}?`, X < L ? l : X > L ? re : gleich, [[l, 'einheit', satz], [re, 'einheit', satz], [gleich, 'einheit', satz]], 'Rechne alles in Meter um. Wie viele Meter hat 1 km?', `${gross(l)} ${halb ? 'ist' : 'sind'} ${tsd(L)} m. ${a ? `${a} m + ${b} m = ${tsd(X)} m. ` : ''}${X < L ? `${tsd(X)} m sind weniger.` : X > L ? `${tsd(X)} m sind mehr.` : 'Das ist genau gleich weit.'}`, big([l, re]));
       },
       // Runden laufen
@@ -305,7 +305,7 @@
       // vergleichen
       (s, r) => {
         const halb = r() < .4, L = halb ? 500 : 1000, l = halb ? 'ein halbes Kilogramm' : '1 kg', a = s === 3 ? 100 * z(r, 2, halb ? 3 : 5) : 0, X = (s === 1 ? aus(r, halb ? [100, 250, 400, 600, 900] : [100, 500, 800, 990, 1200]) : s === 2 ? L + aus(r, [-50, -10, -1, 0, 10, 50]) : L + aus(r, [-100, -50, 0, 50, 100])), b = X - a;
-        const re = a ? `${a} g + ${b} g` : `${tsd(X)} g`, gleich = 'Beide sind gleich schwer', satz = `${gross(l)} ${halb ? 'ist' : 'sind'} ${tsd(L)} g. Vergleiche das mit ${a ? `${a} g + ${b} g = ${tsd(X)} g` : `${tsd(X)} g`}.`;
+        const re = a ? `${a} g + ${b} g` : `${tsd(X)} g`, gleich = 'Beide sind gleich schwer', satz = `Rechne erst in Gramm um: Wie viele Gramm ${halb ? 'ist' : 'sind'} ${l}? Vergleiche dann mit ${a ? `${a} g + ${b} g` : `${tsd(X)} g`}.`;
         return wahl(r, `Was ist schwerer: ${l} oder ${re}?`, X < L ? l : X > L ? re : gleich, [[l, 'einheit', satz], [re, 'einheit', satz], [gleich, 'einheit', satz]], 'Rechne alles in Gramm um. Wie viele Gramm hat 1 kg?', `${gross(l)} ${halb ? 'ist' : 'sind'} ${tsd(L)} g. ${a ? `${a} g + ${b} g = ${tsd(X)} g. ` : ''}${X < L ? `${tsd(X)} g sind weniger.` : X > L ? `${tsd(X)} g sind mehr.` : 'Das ist genau gleich schwer.'}`, big([l, re]));
       },
       // Packungen
@@ -428,7 +428,7 @@
       (s, r) => {
         const art = aus(r, [['tuer', 'tafel'], ['tuerteil', 'tafelteil', 'milch'], ['papier', 'weg', 'turm']][s - 1]);
         if (art === 'tuer') { const n = z(r, 2, 5); return zahl(`Eine Tür ist etwa 2 m hoch. Ein Baum ist so hoch wie ${n} Türen übereinander. Wie hoch ist er etwa?`, 2 * n, 'm', 'Stell die Türen in Gedanken übereinander.', `${n} Türen zu je 2 m: ${n} · 2 m = ${2 * n} m.`, teile('?', '2 m', n), { fallen: fal([n + 2, 'operation', `Jede der ${n} Türen ist 2 m hoch. Das ist eine Mal-Aufgabe.`], [n, 'ablesen', 'Das ist die Zahl der Türen. Jede Tür ist aber 2 m hoch.']) }); }
-        if (art === 'tafel') { const n = z(r, 2, 9); return zahl(`Eine Tafel Schokolade wiegt 100 g. Ein Buch wiegt so viel wie ${n} Tafeln. Wie viel wiegt es etwa?`, 100 * n, 'g', 'Jede Tafel wiegt 100 g.', `${n} Tafeln zu je 100 g: ${n} · 100 g = ${100 * n} g.`, waage('Buch', `${n} Tafeln`), { fallen: fal([100 + n, 'operation', `Jede der ${n} Tafeln wiegt 100 g. Das ist eine Mal-Aufgabe.`], [10 * n, 'stelle', `${n} · 100 hat zwei Nullen am Ende.`], [n, 'ablesen', 'Das ist die Zahl der Tafeln. Jede wiegt aber 100 g.']) }); }
+        if (art === 'tafel') { const n = z(r, 2, 9); return zahl(`Eine Tafel Schokolade wiegt 100 g. Ein Buch wiegt so viel wie ${n} Tafeln. Wie viel wiegt es etwa?`, 100 * n, 'g', 'Jede Tafel wiegt 100 g.', `${n} Tafeln zu je 100 g: ${n} · 100 g = ${100 * n} g.`, waage('Buch', `${n} Tafeln`), { fallen: fal([100 + n, 'operation', `Jede der ${n} Tafeln wiegt 100 g. Das ist eine Mal-Aufgabe.`], [10 * n, 'stelle', `Da fehlt eine Null. Prüfe noch einmal: ${n} · 100.`], [n, 'ablesen', 'Das ist die Zahl der Tafeln. Jede wiegt aber 100 g.']) }); }
         if (art === 'tuerteil') { const h = 2 * z(r, 3, 10); return zahl(`Eine Tür ist etwa 2 m hoch. Ein Haus ist ${h} m hoch. Wie viele Türen übereinander sind das?`, h / 2, 'Türen', 'Wie oft passt die Tür in die Höhe des Hauses?', `${h} m : 2 m = ${h / 2}. Das Haus ist so hoch wie ${h / 2} Türen.`, model(`${h} m`, '2 m', '2 m', '…'), { fallen: fal([h * 2, 'operation', 'Gefragt ist, wie oft 2 m in die Höhe passen. Das ist eine Geteilt-Aufgabe.'], [h - 2, 'operation', 'Gefragt ist, wie oft 2 m in die Höhe passen. Das ist eine Geteilt-Aufgabe.']) }); }
         if (art === 'tafelteil') { const n = z(r, 3, 9); return zahl(`Eine Tafel Schokolade wiegt 100 g. Ein Paket wiegt ${100 * n} g. Wie viele Tafeln wiegen genauso viel?`, n, 'Tafeln', 'Wie oft passen 100 g in das Gewicht des Pakets?', `${n} · 100 g = ${100 * n} g. Das Paket wiegt so viel wie ${n} Tafeln.`, waage('Paket', '▢ Tafeln'), { fallen: fal([100 * n - 100, 'operation', 'Gefragt ist, wie oft 100 g hineinpassen. Das ist eine Geteilt-Aufgabe.'], [10 * n, 'stelle', `Prüfe: ${10 * n} Tafeln zu je 100 g wären viel zu schwer.`]) }); }
         if (art === 'milch') return zahl('1 Liter Milch wiegt etwa 1 kg, eine Tafel Schokolade 100 g. Wie viele Tafeln wiegen so viel wie die Milch?', 10, 'Tafeln', 'Wie viele Gramm hat 1 kg?', '1 kg sind 1 000 g. 10 · 100 g = 1 000 g. Es sind 10 Tafeln.', waage('Milch', '▢ Tafeln'), { fallen: fal([100, 'einheit', '100 Tafeln zu je 100 g wären 10 kg. 1 kg sind nur 1 000 g.'], [1, 'einheit', 'Eine Tafel wiegt nur 100 g. 1 kg sind aber 1 000 g.']), schritte: [['Wie viele Gramm hat 1 kg?', 1000], ['Wie oft passen 100 g in 1 000 g?', 10]] });
@@ -474,15 +474,15 @@
       (s, r) => {
         const h = z(r, 1, 12), k = s === 1 ? z(r, 0, 5) : s === 2 ? z(r, 0, 11) : z(r, 9, 11), d = z(r, 1, 4), m = 5 * k + d;
         return zahl(`Wie viele Minuten nach ${h} Uhr ist es?`, m, 'min', 'Jede Zahl auf der Uhr zählt 5 Minuten. Jeder kleine Strich dazwischen zählt 1 Minute.', k ? `Bis zur ${k} sind es ${k} · 5 = ${5 * k} Minuten. ${d === 1 ? '1 kleiner Strich' : `${d} kleine Striche`} weiter: ${m} Minuten.` : `Der große Zeiger steht ${d === 1 ? '1 kleinen Strich' : `${d} kleine Striche`} hinter der 12. Das ${d === 1 ? 'ist 1 Minute' : `sind ${d} Minuten`}.`, uhr(h, m), {
-          fallen: fal(k > 0 && [k, 'ablesen', `Die ${k} auf der Uhr steht für ${5 * k} Minuten. Jede Zahl zählt 5 Minuten.`], k > 0 && [5 * k, 'schritt', `Zähle auch die ${d === 1 ? 'eine Minute' : `${d} kleinen Striche`} hinter der ${k}.`], [k + d, 'ablesen', 'Jede Zahl auf der Uhr zählt 5 Minuten, nicht 1.'], [(h % 12) * 5, 'begriff', 'Das zeigt der kleine Zeiger. Die Minuten liest du am großen Zeiger ab.'], [5 * (k + 1), 'ablesen', `Die ${k + 1} ist noch nicht erreicht. Zähle die kleinen Striche hinter der ${k || 12}.`]),
+          fallen: fal(k > 0 && [k, 'ablesen', `Die ${k} auf der Uhr zählt nicht als ${k}. Jede Zahl auf der Uhr zählt 5 Minuten.`], k > 0 && [5 * k, 'schritt', `Hinter der ${k} geht es noch weiter. Zähle dort die kleinen Striche dazu.`], [k + d, 'ablesen', 'Jede Zahl auf der Uhr zählt 5 Minuten, nicht 1.'], [(h % 12) * 5, 'begriff', 'Das zeigt der kleine Zeiger. Die Minuten liest du am großen Zeiger ab.'], [5 * (k + 1), 'ablesen', `Die ${k + 1} ist noch nicht erreicht. Zähle die kleinen Striche hinter der ${k || 12}.`]),
           ...(k ? { schritte: [[`Der große Zeiger ist an der ${k} vorbei. Wie viele Minuten sind es bis dorthin?`, 5 * k], ['Wie viele kleine Striche ist er weiter?', d], ['Wie viele Minuten sind es zusammen?', m]] } : {})
         });
       },
       // Uhrzeit erkennen
       (s, r) => {
         const h = z(r, 1, 11), m = s === 1 ? 5 * z(r, 1, 11) : z(r, 1, 59), k = Math.floor(m / 5), nh = h + 1, pic = uhr(h, m);
-        if (s === 3) return wahl(r, `Es ist ${h < 6 ? 'Nachmittag' : h < 10 ? 'Abend' : 'spät am Abend'}. Was zeigt eine Digitaluhr zu dieser Zeit an?`, `${uz(h + 12, m)} Uhr`, [[`${uz(h + 10, m)} Uhr`, 'rechnen', `Nach dem Mittag kommen 12 Stunden dazu, nicht 10: ${h} + 12 = ${h + 12}.`], [`${uz(h, m)} Uhr`, 'begriff', `${uz(h, m)} Uhr ist vor dem Mittag. Danach zählt die Digitaluhr weiter: ${h} + 12 = ${h + 12}.`]], 'Nach 12 Uhr mittags zählt die Digitaluhr weiter: 13, 14, 15 …', `Die Zeiger zeigen ${uz(h, m)} Uhr. Nach dem Mittag kommen 12 Stunden dazu: ${h} + 12 = ${h + 12}. Die Digitaluhr zeigt ${uz(h + 12, m)} Uhr.`, pic);
-        const falsch = mische(r, [m >= 30 && [`${uz(nh, m)} Uhr`, 'ablesen', `Der kleine Zeiger ist schon nah an der ${nh}. Die Stunde ${nh} hat aber noch nicht begonnen.`], [`${uz(k || 12, h * 5)} Uhr`, 'begriff', 'Du hast die Zeiger vertauscht. Der kleine Zeiger zeigt die Stunde, der große die Minuten.'], k > 0 && [`${uz(h, k)} Uhr`, 'ablesen', `Die ${k} auf der Uhr steht für ${5 * k} Minuten, nicht für ${k}.`], m % 5 > 0 && k > 0 && [`${uz(h, 5 * k)} Uhr`, 'schritt', `Zähle auch die kleinen Striche hinter der ${k}.`]].filter(Boolean));
+        if (s === 3) return wahl(r, `Es ist ${h < 6 ? 'Nachmittag' : h < 10 ? 'Abend' : 'spät am Abend'}. Was zeigt eine Digitaluhr zu dieser Zeit an?`, `${uz(h + 12, m)} Uhr`, [[`${uz(h + 10, m)} Uhr`, 'rechnen', 'Nach dem Mittag kommen 12 Stunden dazu, nicht 10.'], [`${uz(h, m)} Uhr`, 'begriff', `${uz(h, m)} Uhr ist vor dem Mittag. Danach zählt die Digitaluhr über die 12 hinaus weiter.`]], 'Nach 12 Uhr mittags zählt die Digitaluhr weiter: 13, 14, 15 …', `Die Zeiger zeigen ${uz(h, m)} Uhr. Nach dem Mittag kommen 12 Stunden dazu: ${h} + 12 = ${h + 12}. Die Digitaluhr zeigt ${uz(h + 12, m)} Uhr.`, pic);
+        const falsch = mische(r, [m >= 30 && [`${uz(nh, m)} Uhr`, 'ablesen', `Der kleine Zeiger ist schon nah an der ${nh}. Die Stunde ${nh} hat aber noch nicht begonnen.`], [`${uz(k || 12, h * 5)} Uhr`, 'begriff', 'Du hast die Zeiger vertauscht. Der kleine Zeiger zeigt die Stunde, der große die Minuten.'], k > 0 && [`${uz(h, k)} Uhr`, 'ablesen', `Die ${k} auf der Uhr zählt nicht als ${k}. Jede Zahl auf der Uhr zählt 5 Minuten.`], m % 5 > 0 && k > 0 && [`${uz(h, 5 * k)} Uhr`, 'schritt', `Zähle auch die kleinen Striche hinter der ${k}.`]].filter(Boolean));
         return wahl(r, 'Welche Uhrzeit zeigt die Uhr?', `${uz(h, m)} Uhr`, falsch, 'Lies erst die Stunde am kleinen Zeiger, dann die Minuten am großen Zeiger.', `Der kleine Zeiger ist an der ${h} vorbei: ${h} Uhr. Der große Zeiger zeigt ${m} Minuten. Es ist ${uz(h, m)} Uhr.`, pic);
       },
       // Uhr stellen
@@ -541,8 +541,8 @@
       // Wann ist es zu Ende?
       (s, r) => {
         const h = z(r, 7, 19), m1 = s === 1 ? 5 * z(r, 1, 8) : s === 2 ? 5 * z(r, 7, 11) : 5 * z(r, 3, 11), a = 60 - m1, d = s === 1 ? 5 * z(r, 2, a / 5) : s === 2 ? a + 5 * z(r, 1, Math.min(6, (55 - a) / 5)) : 5 * z(r, 13, 23), t = h * 60 + m1 + d, h2 = Math.floor(t / 60), m2 = t % 60, ende = `${uz(h2, m2)} Uhr`, q = aus(r, d > 90 || d < 20 ? DAUERT.filter((_, i) => i !== 2) : DAUERT)(uz(h, m1), d), pic = { ...sprung([uz(h, m1), '?'], [`+ ${d} min`]), frage: true };
-        if (s === 1) return wahl(r, q, ende, m2 ? [[`${uz(h + 1, m2)} Uhr`, 'schritt', 'Es sind weniger als 60 Minuten vergangen. Die Stunde bleibt gleich.'], [`${uz(h, d)} Uhr`, 'ablesen', m1 === d ? `Das ist die Anfangszeit. Zähle die ${d} Minuten noch dazu.` : `Das ist nur die Dauer. Zähle die ${d} Minuten zur Anfangszeit dazu.`]] : [[`${h}:60 Uhr`, 'regel', 'Bei 60 Minuten ist die Stunde voll. Dann springt die Stunde weiter und die Minuten stehen auf 00.'], [`${uz(h + 1, d)} Uhr`, 'rechnen', `Die ${d} Minuten füllen die Stunde gerade auf. Danach bleibt nichts übrig.`]], 'Zähle die Minuten zur Anfangszeit dazu.', `${m1} + ${d} = ${m1 + d}${m2 ? '' : ' Minuten. Das ist genau eine volle Stunde'}: ${ende}.`, pic);
-        const v = h * 100 + m1 + d, falsch = [s === 2 && [`${h}:${m1 + d} Uhr`, 'regel', `${m1 + d} Minuten gibt es auf der Uhr nicht. Bei 60 beginnt die nächste Stunde.`], s === 2 && [`${uz(h + 1, d)} Uhr`, 'rechnen', `Bis zur vollen Stunde sind schon ${a} Minuten verbraucht. Danach bleiben nur noch ${m2}.`],
+        if (s === 1) return wahl(r, q, ende, m2 ? [[`${uz(h + 1, m2)} Uhr`, 'schritt', 'Es sind weniger als 60 Minuten vergangen. Die Stunde bleibt gleich.'], [`${uz(h, d)} Uhr`, 'ablesen', m1 === d ? `Das ist die Anfangszeit. Zähle die ${d} Minuten noch dazu.` : `Das ist nur die Dauer. Zähle die ${d} Minuten zur Anfangszeit dazu.`]] : [[`${h}:60 Uhr`, 'regel', 'Bei 60 Minuten ist die Stunde voll. Wie schreibt die Uhr das?'], [`${uz(h + 1, d)} Uhr`, 'rechnen', `Die ${d} Minuten füllen die Stunde gerade auf. Danach bleibt nichts übrig.`]], 'Zähle die Minuten zur Anfangszeit dazu.', `${m1} + ${d} = ${m1 + d}${m2 ? '' : ' Minuten. Das ist genau eine volle Stunde'}: ${ende}.`, pic);
+        const v = h * 100 + m1 + d, falsch = [s === 2 && [`${h}:${m1 + d} Uhr`, 'regel', `${m1 + d} Minuten gibt es auf der Uhr nicht. Bei 60 beginnt die nächste Stunde.`], s === 2 && [`${uz(h + 1, d)} Uhr`, 'rechnen', `Bis zur vollen Stunde sind schon ${a} Minuten verbraucht. Wie viele bleiben danach noch?`],
           s === 3 && v % 100 < 60 && [`${uz(Math.floor(v / 100), v % 100)} Uhr`, 'regel', 'So rechnest du mit 100 Minuten je Stunde. Eine Stunde hat aber nur 60 Minuten.'], s === 3 && [`${uz(h + 1, m1)} Uhr`, 'schritt', `Das ist erst 1 Stunde später. ${d} Minuten sind 1 Stunde und ${d - 60} Minuten.`], s === 3 && [`${uz(h2 + 1, m2)} Uhr`, 'rechnen', 'Das ist eine Stunde zu spät. Zähle die vollen Stunden noch einmal.']].filter(Boolean);
         const rest = d - a;
         return wahl(r, q, ende, falsch, 'Spring erst bis zur vollen Stunde. Wie viele Minuten bleiben dann noch übrig?', `Bis ${h + 1}:00 Uhr sind es ${a} Minuten. Es bleiben ${rest} Minuten${rest > 60 ? `, das sind 1 Stunde und ${rest - 60} Minuten` : rest === 60 ? ', das ist genau 1 Stunde' : ''}: ${ende}.`, pic);
@@ -583,7 +583,7 @@
       (s, r) => {
         const m = s === 3 ? z(r, 3, 9) : z(r, 1, 5), sek = s === 1 ? aus(r, [0, 30, 10, 20]) : s === 2 ? 5 * z(r, 1, 11) : z(r, 1, 59), n = m * 60 + sek;
         return zahl(`Wie viele Sekunden sind ${minuten(m)}${sek ? ` und ${sek} Sekunden` : ''}?`, n, 's', 'Wie viele Sekunden hat 1 Minute?', `${minuten(m)}: ${m} · 60 s = ${m * 60} s.${sek ? ` Dazu ${sek} s: ${n} s.` : ''}`, uhr(m, sek, true), {
-          fallen: fal([m * 100 + sek, 'regel', 'Eine Minute hat 60 Sekunden, nicht 100.'], sek > 0 && [m + sek, 'einheit', `${minuten(m)} ${m === 1 ? 'hat' : 'sind'} ${m * 60} Sekunden. Erst dann kommen die ${sek} Sekunden dazu.`], sek > 0 && [m * 60, 'schritt', `Die ${sek} Sekunden kommen noch dazu.`], [m * 6 + sek, 'rechnen', `Prüfe noch einmal: ${m} · 60.`]),
+          fallen: fal([m * 100 + sek, 'regel', 'Eine Minute hat nicht 100 Sekunden. Sie hat so viele Sekunden, wie eine Stunde Minuten hat.'], sek > 0 && [m + sek, 'einheit', 'Rechne erst die Minuten in Sekunden um. Erst dann kommen die einzelnen Sekunden dazu.'], sek > 0 && [m * 60, 'schritt', 'Das sind nur die Minuten. Die einzelnen Sekunden kommen noch dazu.'], [m * 6 + sek, 'rechnen', 'Prüfe noch einmal: Wie viele Sekunden hat eine Minute?']),
           ...(sek ? { schritte: [[`Wie viele Sekunden sind ${minuten(m)}?`, m * 60], [`Dazu kommen ${sek} Sekunden. Wie viele sind es zusammen?`, n]] } : {})
         });
       },
@@ -602,7 +602,7 @@
       // Zeiten vergleichen
       (s, r) => {
         const [[A], [B]] = mische(r, KINDER), m = z(r, 2, s === 3 ? 4 : 3), sek = s === 3 ? 5 * z(r, 5, 10) : z(r, 5, 55), a = m * 60 + sek;
-        const b = s === 1 ? a + aus(r, [-25, -15, -10, 10, 15, 25]) : s === 2 ? a + aus(r, [-5, -2, 0, 0, 3, 6]) : r() < .6 ? z(r, a + 1, m * 100 + sek - 1) : a - z(r, 5, 40), gleich = 'Beide gleich lang', satz = `${minuten(m)} und ${sek} Sekunden sind ${a} Sekunden. Vergleiche das mit ${b} Sekunden.`;
+        const b = s === 1 ? a + aus(r, [-25, -15, -10, 10, 15, 25]) : s === 2 ? a + aus(r, [-5, -2, 0, 0, 3, 6]) : r() < .6 ? z(r, a + 1, m * 100 + sek - 1) : a - z(r, 5, 40), gleich = 'Beide gleich lang', satz = `Rechne ${m} min ${sek} s erst in Sekunden um. Vergleiche dann mit ${b} Sekunden.`;
         return wahl(r, `${A} braucht ${m} min ${sek} s, ${B} braucht ${b} s. Wer hat weniger Zeit gebraucht?`, a < b ? A : a > b ? B : gleich, [[A, 'einheit', satz], [B, 'einheit', satz], [gleich, 'einheit', satz]], 'Rechne beide Zeiten in Sekunden um. Eine Minute hat 60 Sekunden.', `${m} · 60 s + ${sek} s = ${a} s. ${a < b ? `${a} s sind weniger als ${b} s: ${A}.` : a > b ? `${b} s sind weniger als ${a} s: ${B}.` : 'Beide Zeiten sind gleich.'}`, tab([A, `${m} min ${sek} s`], [B, `${b} s`]));
       }
     ]
@@ -642,12 +642,12 @@
         const lab = v => v && v % 1000 === 0 && max >= 1000 ? `${v / 1000} l` : `${tsd(v)} ml`;
         if (s === 1) { const ml = st * z(r, 1, max / st);
           return zahl('Wie viele Milliliter sind im Messbecher?', ml, 'ml', 'Schau, bis zu welchem Strich das Wasser reicht. Was steht dort?', `Das Wasser reicht bis zum Strich mit ${lab(ml)}.${ml === 1000 ? ' Das sind 1 000 ml.' : ''}`, becher(ml, max, st, fein), {
-            fallen: fa(ml, ml === 1000 && [1, 'einheit', 'Am Strich steht 1 l. Gefragt sind Milliliter: 1 l sind 1 000 ml.'], [max, 'ablesen', 'Das ist der oberste Strich. Schau, bis wohin das Wasser reicht.']) }); }
+            fallen: fa(ml, ml === 1000 && [1, 'einheit', 'Am Strich steht 1 l. Gefragt sind Milliliter. Wie viele Milliliter hat ein Liter?'], [max, 'ablesen', 'Das ist der oberste Strich. Schau, bis wohin das Wasser reicht.']) }); }
         let ml; do ml = fein * z(r, 1, max / fein - 1); while (ml % st === 0);
         const lo = Math.floor(ml / st) * st, k = (ml - lo) / fein;
         return zahl('Wie viele Milliliter sind im Messbecher?', ml, 'ml', `Zwischen ${lab(lo)} und ${lab(lo + st)} sind kleine Striche. Wie viel ist ein kleiner Schritt?`,
           `Von ${lab(lo)} bis ${lab(lo + st)} sind es ${st / fein} kleine Schritte, jeder ist ${fein} ml. ${tsd(lo)} ml + ${k} · ${fein} ml = ${tsd(ml)} ml.`, becher(ml, max, st, fein), {
-            fallen: fa(ml, [lo + k * 10, 'ablesen', `Ein kleiner Schritt ist hier ${fein} ml, nicht 10 ml.`], [lo + k, 'ablesen', `Ein kleiner Schritt ist hier ${fein} ml, nicht 1 ml.`], [lo + st, 'ablesen', `Bis ${lab(lo + st)} reicht das Wasser nicht ganz. Zähle die kleinen Schritte.`]),
+            fallen: fa(ml, [lo + k * 10, 'ablesen', 'Ein kleiner Schritt ist hier mehr als 10 ml. Wie viele Schritte liegen zwischen zwei Zahlen?'], [lo + k, 'ablesen', 'Ein kleiner Schritt ist hier mehr als 1 ml. Wie viele Schritte liegen zwischen zwei Zahlen?'], [lo + st, 'ablesen', `Bis ${lab(lo + st)} reicht das Wasser nicht ganz. Zähle die kleinen Schritte.`]),
             schritte: [['Wie viele Milliliter ist ein kleiner Schritt?', fein], ['Wie viele Milliliter sind im Messbecher?', ml]]
           });
       },
@@ -656,7 +656,7 @@
         const L = z(r, s === 2 ? 1 : 2, s === 2 ? 5 : 9), um = '1 l sind 1 000 ml, nicht 100 ml.';
         if (s === 1) { const halb = r() < .2, n = halb ? 500 : L * 1000;
           return zahl(halb ? 'Wie viele Milliliter sind ein halber Liter?' : `Wie viele Milliliter sind ${L} l?`, n, 'ml', 'Wie viele Milliliter sind 1 Liter? Rechne damit weiter.', halb ? '1 l sind 1 000 ml. Die Hälfte davon sind 500 ml.' : `1 l sind 1 000 ml. ${L} l sind ${L} · 1 000 ml = ${tsd(n)} ml.`, big(halb ? 'halber Liter = ▢ ml' : `${L} l = ▢ ml`), {
-            fallen: fa(n, halb ? [50, 'einheit', '1 l sind 1 000 ml. Die Hälfte davon sind 500 ml.'] : [L * 100, 'einheit', um], !halb && [L * 10, 'einheit', '1 l sind 1 000 ml, nicht 10 ml.']) }); }
+            fallen: fa(n, halb ? [50, 'einheit', '1 l sind 1 000 ml. Wie viel ist die Hälfte davon?'] : [L * 100, 'einheit', um], !halb && [L * 10, 'einheit', '1 l sind 1 000 ml, nicht 10 ml.']) }); }
         const M = s === 2 ? 50 * z(r, 2, 19) : aus(r, [5, 8, 20, 25, 50, 75, 90]), n = L * 1000 + M;
         return zahl(`Wie viele Milliliter sind ${L} l ${M} ml?`, n, 'ml', 'Rechne erst die Liter in Milliliter um. Dann kommen die übrigen Milliliter dazu.', `${L} l sind ${tsd(L * 1000)} ml. Dazu ${M} ml: ${tsd(n)} ml.`, big(`${L} l ${M} ml = ▢ ml`), {
           fallen: fa(n, s === 3 && [+`${L}${M}`, 'stelle', `Du hast ${L} und ${M} nur hintereinander geschrieben. ${L} l sind aber schon ${tsd(L * 1000)} ml.`], s === 3 && [L * 1000 + +String(M).padEnd(3, '0'), 'stelle', `Das wären ${L} l ${+String(M).padEnd(3, '0')} ml. Es sind aber nur ${M} ml.`],
@@ -729,7 +729,7 @@
           }); }
         const K = aus(r, [5, 20, 40, 75, 80, 250, 400, 650]), n = T * 1000 + K, was = aus(r, T <= 3 ? ['Ein Elefant', 'Ein Nashorn', 'Ein Lastwagen', 'Ein Traktor', 'Ein kleiner Bus'] : ['Ein Elefant', 'Ein Lastwagen', 'Ein Traktor', 'Ein kleiner Bus']), voll = +String(K).padEnd(3, '0');
         return zahl(`${was} wiegt ${tsd(n)} kg. Das sind ${T} t und wie viele Kilogramm?`, K, 'kg', `Wie viele Kilogramm sind ${T} t? Was bleibt dann noch übrig?`, `${T} t sind ${tsd(T * 1000)} kg. ${tsd(n)} kg − ${tsd(T * 1000)} kg = ${K} kg.`, big(`${tsd(n)} kg = ${T} t ▢ kg`), {
-          fallen: fa(K, K < 100 && [voll, 'stelle', `Die Kilogramm haben drei Plätze. ${dr(K)} sind ${K} kg, nicht ${voll} kg.`], [n - T * 100, 'einheit', `${T} t sind ${tsd(T * 1000)} kg, nicht ${T * 100} kg.`], [1000 - K, 'ablesen', `Das fehlt bis ${T + 1} t. Gefragt ist, was über ${T} t hinausgeht.`]),
+          fallen: fa(K, K < 100 && [voll, 'stelle', `Die Kilogramm haben drei Plätze. Dort steht ${dr(K)}, nicht ${voll}. Lies noch einmal genau.`], [n - T * 100, 'einheit', `${T} t sind ${tsd(T * 1000)} kg, nicht ${T * 100} kg.`], [1000 - K, 'ablesen', `Das fehlt bis ${T + 1} t. Gefragt ist, was über ${T} t hinausgeht.`]),
           schritte: [[`Wie viele Kilogramm sind ${T} t?`, T * 1000], [`Wie viele Kilogramm bleiben von ${tsd(n)} kg übrig?`, K]]
         });
       },
@@ -757,7 +757,7 @@
     const lies = kurz ? +ziff : +(ziff.replace(/^0+/, '').padEnd(pl, '0')); // so liest, wer die Plätze hinter dem Komma nicht beachtet
     return zahl(`Wie viele ${NAME[K]} sind ${txt}?`, n, K, kurz ? `Hinter das Komma gehören ${PLATZ[f]}. Fülle hinten mit Nullen auf.` : `Das Komma trennt ${NAME[G]} und ${NAME[K]}. Wie viele ${NAME[K]} sind ${EINS[G].replace('Eine', 'eine')}?`,
       `${kurz ? `${txt} heißt ${lang}. ` : ''}${E ? `${E} ${G} sind ${tsd(E * f)} ${K}. Dazu ${C} ${K}: ${tsd(n)} ${K}.` : `Vor dem Komma steht 0. Hinter dem Komma stehen ${C} ${K}.`}`, big(`${txt} = ▢ ${K}`), {
-        fallen: fa(n, lies !== C && [E * f + lies, 'stelle', kurz ? `${txt} heißt ${lang}. Hinter dem Komma stehen ${C} ${K}, nicht ${lies} ${K}.` : `Hinter dem Komma steht ${ziff}. Das sind ${C} ${K}, nicht ${lies} ${K}.`],
+        fallen: fa(n, lies !== C && [E * f + lies, 'stelle', kurz ? `Du hast die Plätze nicht aufgefüllt. Hinter das Komma gehören ${PLATZ[f]}. Fülle hinten mit Nullen auf.` : `Hinter dem Komma steht ${ziff}, nicht ${lies}. Lies die Ziffern noch einmal genau.`],
           E && f === 100 && [E * 1000 + C, 'einheit', `${EINS[G]} sind 100 ${K}, nicht 1 000 ${K}.`], E && f === 1000 && n % 10 === 0 && [n / 10, 'einheit', `${EINS[G]} sind 1 000 ${K}, nicht 100 ${K}.`], E && f === 10 && [E * 100 + C, 'einheit', `${EINS[G]} sind 10 ${K}, nicht 100 ${K}.`],
           E && !kurz && C >= f / 10 && [E + C, 'operation', `Du hast ${NAME[G]} und ${NAME[K]} zusammengezählt. Rechne ${E} ${G} erst in ${NAME[K]} um.`], !E && [f + C, 'ablesen', `Vor dem Komma steht eine 0. Es gibt hier nur ${NAME[K]}.`]),
         ...(E ? { schritte: [[`Wie viele ${NAME[K]} sind ${E} ${G}?`, E * f], [`Wie viele ${NAME[K]} stehen hinter dem Komma${kurz ? `, wenn du auf ${PLATZ[f]} auffüllst` : ''}?`, C], [`Wie viele ${NAME[K]} sind es zusammen?`, n]] } : {})
@@ -775,7 +775,7 @@
   };
   /** Aufgabe: Welche von zwei Größen ist mehr? a, b: [Text, Wert in der kleinen Einheit K] */
   const vergleich = (r, frage, a, b, K, gleich) => {
-    const [[ta, na], [tb, nb]] = mische(r, [a, b]), um = [[ta, na], [tb, nb]].filter(([t, n]) => t !== `${tsd(n)} ${K}`).map(([t, n]) => `${t} sind ${tsd(n)} ${K}`).join(', '), satz = `${um}. Vergleiche noch einmal.`;
+    const [[ta, na], [tb, nb]] = mische(r, [a, b]), um = [[ta, na], [tb, nb]].filter(([t, n]) => t !== `${tsd(n)} ${K}`).map(([t, n]) => `${t} sind ${tsd(n)} ${K}`).join(', '), satz = `Rechne beide erst in ${NAME[K]} um. Vergleiche dann noch einmal.`;
     return wahl(r, `${frage}: ${ta} oder ${tb}?`, na > nb ? ta : na < nb ? tb : gleich, [[ta, 'stelle', satz], [tb, 'stelle', satz], [gleich, 'stelle', satz]], `Rechne beide in ${NAME[K]} um. Dann kannst du vergleichen.`,
       `${um}. ${na === nb ? 'Das ist gleich viel.' : `${tsd(Math.max(na, nb))} ${K} sind mehr als ${tsd(Math.min(na, nb))} ${K}.`}`, big([ta, tb]));
   };
@@ -910,12 +910,12 @@
             fallen: fa(n, n < 60 ? [n / 60 * 100, 'einheit', sechzig] : [H * 100, 'einheit', sechzig], n >= 60 && [H * 10, 'einheit', 'Eine Stunde hat 60 Minuten, nicht 10.'], n === 45 && [30, 'begriff', 'Das ist eine halbe Stunde. Drei Viertel sind 3 · 15 Minuten.']) }); }
         if (s === 2) { const H = z(r, 1, 4), M = 5 * z(r, 1, 11), n = H * 60 + M;
           return zahl(`Wie viele Minuten sind ${dau(H, M)}?`, n, 'min', 'Rechne erst die Stunden in Minuten um. Dann kommen die übrigen Minuten dazu.', `${stunden(H)}: ${H} · 60 min = ${H * 60} min. Dazu ${M} min: ${n} min.`, model('?', ...Array(H).fill('60 min'), `${M} min`), {
-            fallen: fa(n, [H * 100 + M, 'einheit', sechzig], [H * 60, 'schritt', `Die ${M} min fehlen noch.`], [H + M, 'operation', 'Du hast Stunden und Minuten zusammengezählt. Rechne die Stunden erst um.']),
+            fallen: fa(n, [H * 100 + M, 'einheit', sechzig], [H * 60, 'schritt', 'Das sind nur die Stunden. Die einzelnen Minuten kommen noch dazu.'], [H + M, 'operation', 'Du hast Stunden und Minuten zusammengezählt. Rechne die Stunden erst um.']),
             schritte: [[`Wie viele Minuten sind ${stunden(H)}?`, H * 60], ['Wie viele Minuten sind es zusammen?', n]]
           }); }
         const D = z(r, 2, 7), H = r() < .5 ? 0 : z(r, 2, 11), n = D * 24 + H;
         return zahl(`Wie viele Stunden sind ${D} Tage${H ? ` und ${H} Stunden` : ''}?`, n, 'h', 'Ein Tag hat 24 Stunden. Rechne damit weiter.', `Ein Tag hat 24 Stunden. ${D} · 24 h = ${D * 24} h.${H ? ` Dazu ${H} h: ${n} h.` : ''}`, model('?', ...(D <= 4 ? Array(D).fill('24 h') : ['24 h', '24 h', '…', '24 h']), ...(H ? [`${H} h`] : [])), {
-          fallen: fa(n, [D * 12 + H, 'einheit', 'Ein Tag hat 24 Stunden. 12 Stunden sind nur ein halber Tag.'], [D * 60 + H, 'einheit', 'Ein Tag hat 24 Stunden. Die 60 gilt für Minuten und Sekunden.'], H && [D * 24, 'schritt', `Die ${H} Stunden fehlen noch.`]),
+          fallen: fa(n, [D * 12 + H, 'einheit', 'Ein Tag hat 24 Stunden. 12 Stunden sind nur ein halber Tag.'], [D * 60 + H, 'einheit', 'Ein Tag hat 24 Stunden. Die 60 gilt für Minuten und Sekunden.'], H && [D * 24, 'schritt', 'Das sind nur die Tage. Die einzelnen Stunden kommen noch dazu.']),
           schritte: H ? [[`Wie viele Stunden sind ${D} Tage?`, D * 24], ['Wie viele Stunden sind es zusammen?', n]] : [[`Wie viel ist ${D} · 20?`, D * 20], [`Wie viel ist ${D} · 4?`, D * 4], [`Wie viele Stunden sind ${D} Tage?`, n]]
         });
       },
@@ -938,14 +938,14 @@
       (s, r) => {
         const H = z(r, 2, 5), hm = (h, m) => m ? `${h} h ${m} min` : `${h} h`;
         if (s === 1) { const M1 = 5 * z(r, 5, 11), M2 = 5 * z(r, Math.max(3, 13 - M1 / 5), 11), S = M1 + M2, ok = hm(H + 1, S - 60);
-          return wahl(r, `Wie lange ist das zusammen: ${hm(H, M1)} und ${M2} min? Bei den Minuten sollen am Ende weniger als 60 stehen.`, ok, [[hm(H, S), 'schritt', `Die Dauer stimmt, aber ${S} min sind mehr als eine Stunde. Tausche 60 min in eine Stunde.`], S >= 100 ? [hm(H + 1, S - 100), 'einheit', `Getauscht wird bei 60, nicht bei 100: ${S} min sind 1 Stunde und ${S - 60} min.`] : [hm(H, S - 60), 'schritt', `Aus ${S} min wird eine Stunde und ${S - 60} min. Die Stunde kommt vorn dazu.`]],
+          return wahl(r, `Wie lange ist das zusammen: ${hm(H, M1)} und ${M2} min? Bei den Minuten sollen am Ende weniger als 60 stehen.`, ok, [[hm(H, S), 'schritt', `Die Dauer stimmt, aber ${S} min sind mehr als eine Stunde. Tausche 60 min in eine Stunde.`], S >= 100 ? [hm(H + 1, S - 100), 'einheit', `Getauscht wird bei 60, nicht bei 100. Wie viel sind ${S} min in Stunden und Minuten?`] : [hm(H, S - 60), 'schritt', `Aus ${S} min wird eine Stunde und ${S - 60} min. Die Stunde kommt vorn dazu.`]],
             'Rechne erst die Minuten zusammen. Sind es 60 oder mehr, tauschst du 60 Minuten in eine Stunde.', `${M1} min + ${M2} min = ${S} min. Das sind 1 Stunde und ${S - 60} min. Zusammen ${ok}.`, tab(['zuerst', hm(H, M1)], ['dazu', `${M2} min`])); }
         if (s === 2) { const M1 = 5 * z(r, 1, 7), M2 = 5 * z(r, M1 / 5 + 1, 11), ok = hm(H, M1 + 60 - M2);
-          return wahl(r, `Wie viel Zeit bleibt: ${hm(H + 1, M1)} − ${M2} min?`, ok, [[hm(H, M1 + 100 - M2), 'einheit', `Die getauschte Stunde bringt 60 Minuten, nicht 100: ${M1} + 60 − ${M2} = ${M1 + 60 - M2}.`], [hm(H + 1, M2 - M1), 'rechnen', `Du hast ${M2} − ${M1} gerechnet. Von ${M1} min kannst du ${M2} min aber nicht wegnehmen. Tausche eine Stunde.`]],
+          return wahl(r, `Wie viel Zeit bleibt: ${hm(H + 1, M1)} − ${M2} min?`, ok, [[hm(H, M1 + 100 - M2), 'einheit', 'Die getauschte Stunde bringt 60 Minuten, nicht 100. Rechne die Minuten noch einmal.'], [hm(H + 1, M2 - M1), 'rechnen', `Du hast ${M2} − ${M1} gerechnet. Von ${M1} min kannst du ${M2} min aber nicht wegnehmen. Tausche eine Stunde.`]],
             `Von ${M1} min kannst du ${M2} min nicht wegnehmen. Tausche eine Stunde in 60 Minuten.`, `Tausche eine Stunde: ${hm(H + 1, M1)} sind ${hm(H, M1 + 60)}. ${M1 + 60} min − ${M2} min = ${M1 + 60 - M2} min. Es bleiben ${ok}.`, tab(['am Anfang', hm(H + 1, M1)], ['weg', `${M2} min`])); }
         const [A] = aus(r, KINDER), M1 = 5 * z(r, 3, 11), M2 = 5 * z(r, 3, 11), n = H * 60 + M1 + M2, was = aus(r, ['übt', 'bastelt', 'wandert', 'liest']);
         return zahl(`${A} ${was} am Vormittag ${hm(H, M1)} und am Nachmittag ${M2} min. Wie viele Minuten sind das zusammen?`, n, 'min', 'Rechne erst die Stunden in Minuten um. Dann zählst du alle Minuten zusammen.', `${H} h sind ${H * 60} min. ${H * 60} + ${M1} + ${M2} = ${n}. Das sind ${n} Minuten.`, tab(['Vormittag', hm(H, M1)], ['Nachmittag', `${M2} min`]), {
-          fallen: fa(n, [H * 100 + M1 + M2, 'einheit', 'Eine Stunde hat 60 Minuten, nicht 100.'], [M1 + M2, 'schritt', `Die ${H} Stunden fehlen noch. Das sind ${H * 60} Minuten.`], [H + M1 + M2, 'operation', 'Du hast Stunden und Minuten zusammengezählt. Rechne die Stunden erst um.']),
+          fallen: fa(n, [H * 100 + M1 + M2, 'einheit', 'Eine Stunde hat 60 Minuten, nicht 100.'], [M1 + M2, 'schritt', `Die ${H} Stunden fehlen noch. Rechne sie erst in Minuten um.`], [H + M1 + M2, 'operation', 'Du hast Stunden und Minuten zusammengezählt. Rechne die Stunden erst um.']),
           schritte: [[`Wie viele Minuten sind ${H} h?`, H * 60], [`Wie viel ist ${M1} + ${M2}?`, M1 + M2], ['Wie viele Minuten sind es zusammen?', n]]
         });
       }
@@ -1003,7 +1003,7 @@
           }); }
         const n = z(r, 2, 5), [g, txt] = aus(r, [[750, '0,75 kg'], [1250, '1,25 kg'], [500, '0,5 kg'], [1500, '1,5 kg'], [250, '0,25 kg'], [2400, '2,4 kg']]), t = n * g, erg = t % 1000 ? mitKomma(t, 1000, 'kg', false) : `${t / 1000} kg`;
         return zahl(`${n} Pakete wiegen je ${txt}. Wie viele Kilogramm wiegen sie zusammen?`, t / 1000, 'kg', 'Rechne in Gramm. Am Ende schreibst du das Ergebnis wieder in Kilogramm.', `${txt} sind ${tsd(g)} g. ${n} · ${tsd(g)} g = ${tsd(t)} g. Das sind ${erg}.`, teile('?', txt, n), {
-          fallen: fa(t / 1000, [t, 'einheit', 'Das ist das Gewicht in Gramm. Gefragt sind Kilogramm.'], g < 1000 && t >= 1000 && [t / 10000, 'stelle', `${n} · ${g} g = ${tsd(t)} g. Das sind ${erg}, also mindestens 1 kg.`], [t / 100, 'stelle', 'Erst 1 000 g sind 1 kg. Hinter dem Komma stehen drei Plätze.']),
+          fallen: fa(t / 1000, [t, 'einheit', 'Das ist das Gewicht in Gramm. Gefragt sind Kilogramm.'], g < 1000 && t >= 1000 && [t / 10000, 'stelle', `Rechne ${n} · ${g} g noch einmal. Sind das wirklich weniger als 1 000 g?`], [t / 100, 'stelle', 'Erst 1 000 g sind 1 kg. Hinter dem Komma stehen drei Plätze.']),
           schritte: [[`Wie viele Gramm sind ${txt}?`, g], [`Wie viel ist ${n} · ${tsd(g)}?`, t], ['Wie viele Kilogramm sind das?', t / 1000]]
         });
       },
@@ -1074,16 +1074,16 @@
         const [A, pron] = aus(r, KINDER), [dinge, ein, der] = aus(r, KAUF), n = z(r, 2, 5);
         if (s < 3) { const p = z(r, 2, 5), q = z(r, 3, 12), alles = n * p + q, P = alles <= 18 ? 20 : 50;
           if (s === 1) return zahl(`${A} kauft ${n} ${dinge} zu je ${p} € und ${ein} für ${q} €. Wie viel Euro kostet alles zusammen?`, alles, '€', `Rechne erst aus, was die ${n} ${dinge} zusammen kosten.`, `${n} · ${p} € = ${n * p} €. Dazu ${q} €: ${n * p} € + ${q} € = ${alles} €.`, tab([`${n} ${dinge}`, `je ${p} €`], [der.split(' ')[1], `${q} €`]), {
-            fallen: fa(alles, [p + q, 'schritt', `Es sind ${n} ${dinge}. Rechne erst ${n} · ${p} €.`], [n * p, 'schritt', `Das sind nur die ${dinge}. ${der} für ${q} € kommt noch dazu.`], [n + p + q, 'operation', `${n} ${dinge} zu je ${p} € heißt ${n} · ${p} €, nicht ${n} + ${p}.`]),
+            fallen: fa(alles, [p + q, 'schritt', `Es sind ${n} ${dinge}. Rechne erst ${n} · ${p} €.`], [n * p, 'schritt', `Das sind nur die ${dinge}. ${der} kommt noch dazu.`], [n + p + q, 'operation', `${n} ${dinge} zu je ${p} € heißt ${n} · ${p} €, nicht ${n} + ${p}.`]),
             schritte: [[`Wie viel Euro kosten die ${n} ${dinge} zusammen?`, n * p], ['Wie viel Euro kostet alles zusammen?', alles]]
           });
           return zahl(`${A} kauft ${n} ${dinge} zu je ${p} € und ${ein} für ${q} €. ${gross(pron)} zahlt mit ${P} €. Wie viel Euro bekommt ${pron} zurück?`, P - alles, '€', 'Gefragt ist das Rückgeld. Dafür brauchst du erst den Preis für alles zusammen.', `${n} · ${p} € = ${n * p} €. ${n * p} € + ${q} € = ${alles} €. ${P} € − ${alles} € = ${P - alles} €.`, model(`${P} €`, `${n} ${dinge}`, der.split(' ')[1], '?'), {
-            fallen: fa(P - alles, [alles, 'schritt', 'Das ist der Preis für alles. Gefragt ist das Rückgeld.'], [P - n * p, 'schritt', `${der} für ${q} € fehlt noch in deiner Rechnung.`], [P - p - q, 'schritt', `Es sind ${n} ${dinge}. Rechne erst ${n} · ${p} €.`]),
+            fallen: fa(P - alles, [alles, 'schritt', 'Das ist der Preis für alles. Gefragt ist das Rückgeld.'], [P - n * p, 'schritt', `${der} fehlt noch in deiner Rechnung.`], [P - p - q, 'schritt', `Es sind ${n} ${dinge}. Rechne erst ${n} · ${p} €.`]),
             schritte: [[`Wie viel Euro kosten die ${n} ${dinge} zusammen?`, n * p], ['Wie viel Euro kostet alles zusammen?', alles], [`Wie viel Euro bleiben von ${P} €?`, P - alles]]
           }); }
         const p = aus(r, [80, 120, 150, 250, 180, 90]), q = aus(r, [450, 490, 650, 730, 890]), alles = n * p + q, P = alles < 1000 ? 10 : alles < 2000 ? 20 : 50, back = P * 100 - alles;
         return zahl(`${A} kauft ${n} ${dinge} zu je ${eur(p)} und ${ein} für ${eur(q)}. ${gross(pron)} zahlt mit ${P} €. Wie viel bekommt ${pron} zurück?`, back / 100, '€', 'Gefragt ist das Rückgeld. Rechne erst den Preis für alles aus, am besten in Cent.', `${n} · ${eur(p)} = ${eur(n * p)}. Dazu ${eur(q)}: ${eur(alles)}. ${P} € − ${eur(alles)} = ${eur(back)}.`, model(`${P} €`, `${n} ${dinge}`, der.split(' ')[1], '?'), {
-          fallen: fa(back / 100, [alles / 100, 'schritt', 'Das ist der Preis für alles. Gefragt ist das Rückgeld.'], [(P * 100 - n * p) / 100, 'schritt', `${der} für ${eur(q)} fehlt noch in deiner Rechnung.`], [(P * 100 - p - q) / 100, 'schritt', `Es sind ${n} ${dinge}. Rechne erst ${n} · ${eur(p)}.`]),
+          fallen: fa(back / 100, [alles / 100, 'schritt', 'Das ist der Preis für alles. Gefragt ist das Rückgeld.'], [(P * 100 - n * p) / 100, 'schritt', `${der} fehlt noch in deiner Rechnung.`], [(P * 100 - p - q) / 100, 'schritt', `Es sind ${n} ${dinge}. Rechne erst ${n} · ${eur(p)}.`]),
           schritte: [[`Wie viel Euro kosten die ${n} ${dinge} zusammen?`, n * p / 100], ['Wie viel Euro kostet alles zusammen?', alles / 100], [`Wie viel Euro bleiben von ${P} €?`, back / 100]]
         });
       },
@@ -1160,7 +1160,7 @@
       (s, r) => {
         const c = aus(r, ZUORD), e = aus(r, s === 3 ? c.je3 : c.je), a = s === 3 ? aus(r, [4, 6, 8]) : z(r, 2, 5), halb = s === 1 && a === 4 && r() < .5;
         const b = s === 1 ? (halb ? a / 2 : 2 * a) : s === 2 ? aus(r, [3, 4, 5, 6, 7, 9].filter(x => x !== a && x !== 2 * a)) : aus(r, [a / 2, a + a / 2, 10, 5, 12].filter(x => x !== a && x !== 2 * a)), pa = a * e, pb = b * e, pic = tab([c.oben, `${a}`, `${b}`], [c.unten, `${tsd(pa)}`, '▢']);
-        const hb = 2 * b === a, dh = s === 1 || hb, plus = [pa + (b - a), 'operation', `Nicht ${b > a ? `plus ${b - a}` : `minus ${a - b}`} rechnen. ${dh ? (hb ? `${b} ist die Hälfte von ${a}. Halbiere auch den Wert.` : `${b} ist das Doppelte von ${a}. Verdopple auch den Wert.`) : `${c.eins(e)}. Rechne ${b} · ${e}.`}`];
+        const hb = 2 * b === a, dh = s === 1 || hb, plus = [pa + (b - a), 'operation', `Nicht ${b > a ? `plus ${b - a}` : `minus ${a - b}`} rechnen. ${dh ? (hb ? `${b} ist die Hälfte von ${a}. Halbiere auch den Wert.` : `${b} ist das Doppelte von ${a}. Verdopple auch den Wert.`) : `Rechne erst aus, wie viel zu 1 gehört. Nimm das dann mal ${b}.`}`];
         if (dh) return zahl(`${c.satz(a, pa)} ${c.frage(b)}`, pb, c.e, 'Vergleiche die beiden Anzahlen. Ist es das Doppelte oder die Hälfte?', hb ? `${b} ist die Hälfte von ${a}. Also halbierst du auch unten: ${tsd(pa)} : 2 = ${tsd(pb)}.` : `${b} ist das Doppelte von ${a}. Also verdoppelst du auch unten: 2 · ${tsd(pa)} = ${tsd(pb)}.`, pic, {
           fallen: fa(pb, plus, [pa, 'schritt', `Das gilt für ${a}. Gefragt ist der Wert für ${b}.`], hb && [2 * pa, 'operation', `${b} ist weniger als ${a}. Dann wird auch der Wert kleiner.`]) });
         return zahl(`${c.satz(a, pa)} ${c.frage(b)}`, pb, c.e, 'Rechne erst aus, was zu 1 gehört. Von dort kommst du überallhin.', `${c.eins(e)}, denn ${tsd(pa)} : ${a} = ${e}. Dann ${b} · ${e} = ${tsd(pb)}.`, pic, {
@@ -1173,11 +1173,11 @@
         const [A, pron] = aus(r, KINDER), n = z(r, 3, s === 3 ? 9 : 5), p = z(r, s === 3 ? 12 : 3, s === 3 ? 25 : 9), m = z(r, 6, 9), art = aus(r, s === 1 ? ['preis', 'eier', 'doppelt', 'hemden'] : s === 2 ? ['preis', 'eier', 'doppelt', 'hemden', 'tore', 'weg'] : ['preis', 'groesse', 'tore', 'weg', 'eier']);
         const [q, ok, falsch, why] = art === 'preis' ? [`1 Ticket kostet ${p} €. Was kosten ${n} Tickets?`, `${n * p} €`, [[NIX, 'begriff', 'Jedes Ticket kostet gleich viel. Darum kannst du mal rechnen.'], [`${n + p} €`, 'operation', `Jedes der ${n} Tickets kostet ${p} €. Rechne ${n} · ${p}.`]], `Jedes Ticket kostet gleich viel: ${n} · ${p} € = ${n * p} €.`]
           : art === 'doppelt' ? [`${n} Brötchen kosten ${n * 30} ct. Was kosten ${2 * n} Brötchen?`, `${n * 60} ct`, [[NIX, 'begriff', 'Jedes Brötchen kostet gleich viel. Darum kostet das Doppelte doppelt so viel.'], [`${n * 30} ct`, 'begriff', 'Mehr Brötchen kosten auch mehr Geld.']], `Doppelt so viele Brötchen kosten doppelt so viel: 2 · ${n * 30} ct = ${n * 60} ct.`]
-            : art === 'eier' ? [`Ein Ei kocht ${m} Minuten. Wie lange kochen ${n} Eier zusammen in einem Topf?`, `${m} Minuten`, [[`${n * m} Minuten`, 'begriff', 'Die Eier kochen gleichzeitig. Mehr Eier brauchen nicht mehr Zeit.'], [NIX, 'begriff', 'Doch: Alle Eier kochen gleichzeitig, also genauso lange wie eines.']], `Die Eier kochen gleichzeitig. Es bleibt bei ${m} Minuten.`]
-              : art === 'hemden' ? [`Auf der Leine trocknen ${n} Hemden in ${m - 4} Stunden. Wie lange brauchen ${2 * n} Hemden, die nebeneinander hängen?`, `${m - 4} Stunden`, [[`${2 * (m - 4)} Stunden`, 'begriff', 'Die Hemden hängen nebeneinander und trocknen gleichzeitig.'], [NIX, 'begriff', 'Doch: Alle Hemden trocknen gleichzeitig, also genauso lange.']], `Die Hemden trocknen gleichzeitig. Es bleibt bei ${m - 4} Stunden.`]
-                : art === 'tore' ? [`Im ersten Spiel schießt ${A} ${m - 4} Tore. Wie viele Tore schießt ${pron} in ${n} Spielen?`, NIX, [[`${(m - 4) * n} Tore`, 'begriff', 'Nicht jedes Spiel läuft gleich. Darum kannst du hier nicht mal rechnen.'], [`${m - 4} Tore`, 'begriff', 'In weiteren Spielen können Tore dazukommen. Wie viele, weiß niemand.']], 'Nicht jedes Spiel läuft gleich. Hier gehört nicht zu jedem Spiel gleich viel.']
+            : art === 'eier' ? [`Ein Ei kocht ${m} Minuten. Wie lange kochen ${n} Eier zusammen in einem Topf?`, `${m} Minuten`, [[`${n * m} Minuten`, 'begriff', 'Die Eier kochen alle gleichzeitig im selben Topf. Musst du die Zeit dann malnehmen?'], [NIX, 'begriff', 'Doch, das geht. Alle Eier kochen gleichzeitig im selben Topf. Wie lange dauert das dann?']], `Die Eier kochen gleichzeitig. Es bleibt bei ${m} Minuten.`]
+              : art === 'hemden' ? [`Auf der Leine trocknen ${n} Hemden in ${m - 4} Stunden. Wie lange brauchen ${2 * n} Hemden, die nebeneinander hängen?`, `${m - 4} Stunden`, [[`${2 * (m - 4)} Stunden`, 'begriff', 'Die Hemden hängen nebeneinander und trocknen gleichzeitig.'], [NIX, 'begriff', 'Doch, das geht. Alle Hemden trocknen gleichzeitig. Wie lange dauert das dann?']], `Die Hemden trocknen gleichzeitig. Es bleibt bei ${m - 4} Stunden.`]
+                : art === 'tore' ? [`Im ersten Spiel schießt ${A} ${m - 4} Tore. Wie viele Tore schießt ${pron} in ${n} Spielen?`, NIX, [[`${(m - 4) * n} Tore`, 'begriff', 'Nicht jedes Spiel läuft gleich. Darum kannst du hier nicht mal rechnen.'], [`${m - 4} Tore`, 'begriff', 'In weiteren Spielen können Tore dazukommen. Weißt du sicher, wie viele?']], 'Nicht jedes Spiel läuft gleich. Hier gehört nicht zu jedem Spiel gleich viel.']
                   : art === 'weg' ? [`${A} geht im gleichen Tempo. In ${n} Minuten schafft ${pron} ${n * 70} m. Wie weit kommt ${pron} in ${2 * n} Minuten?`, `${tsd(n * 140)} m`, [[NIX, 'begriff', 'Das Tempo bleibt gleich. Darum ist der Weg in doppelter Zeit doppelt so lang.'], [`${n * 70} m`, 'begriff', 'In mehr Zeit kommt man auch weiter.']], `Gleiches Tempo, doppelte Zeit: 2 · ${n * 70} m = ${tsd(n * 140)} m.`]
-                    : [`Mit ${m - 1} Jahren ist ${A} ${met(108 + 2 * n)} groß. Wie groß ist ${pron} mit ${2 * (m - 1)} Jahren?`, NIX, [[met(2 * (108 + 2 * n)), 'begriff', 'Kinder wachsen nicht gleichmäßig. Doppelt so alt heißt nicht doppelt so groß.'], [met(108 + 2 * n), 'begriff', 'Kinder wachsen noch. Nur wie viel, kann man nicht ausrechnen.']], 'Kinder wachsen nicht jedes Jahr gleich viel. Hier gibt es keine feste Regel zum Rechnen.'];
+                    : [`Mit ${m - 1} Jahren ist ${A} ${met(108 + 2 * n)} groß. Wie groß ist ${pron} mit ${2 * (m - 1)} Jahren?`, NIX, [[met(2 * (108 + 2 * n)), 'begriff', 'Kinder wachsen nicht gleichmäßig. Doppelt so alt heißt nicht doppelt so groß.'], [met(108 + 2 * n), 'begriff', 'Kinder wachsen noch. Weißt du sicher, wie viel?']], 'Kinder wachsen nicht jedes Jahr gleich viel. Hier gibt es keine feste Regel zum Rechnen.'];
         return wahl(r, q, ok, falsch, 'Gehört zu jedem Stück immer gleich viel dazu? Nur dann darfst du mal rechnen.', why);
       }
     ]

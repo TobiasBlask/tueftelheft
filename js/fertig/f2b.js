@@ -386,7 +386,7 @@
         }
         const [ta, ea, tb, eb] = plusPaar(r, s === 2), a = 10 * ta + ea, b = 10 * tb + eb, zb = 10 * tb, mid = a + zb, c = a + b;
         if (s === 3) return zahl(`Welche Zahl fehlt? ${a} + ▢ = ${c}`, b, '', 'Geh erst in Zehnersprüngen, dann die Einer weiter.', `Von ${a} bis ${mid} sind es ${zb}. Von ${mid} bis ${c} sind es ${eb}. Zusammen sind das ${b}.`, sprung(a, [zb, eb], { bogen: ['+ ?', '+ ?'], punkte: [`${a}`, '?', `${c}`] }), {
-          fallen: [[zb, 'schritt', `Das sind nur die Zehner. Von ${mid} bis ${c} fehlt auch noch etwas.`], [tb + eb, 'stelle', `Von ${a} bis ${mid} ${tb === 1 ? 'ist es ein Zehner' : `sind es ${tb} Zehner`}. Das sind ${zb}, nicht ${tb}.`], [c, 'begriff', `${c} ist das Ergebnis. Gesucht ist die Zahl, die dazukommt.`]],
+          fallen: [[zb, 'schritt', `Das sind nur die Zehner. Von ${mid} bis ${c} fehlt auch noch etwas.`], [tb + eb, 'stelle', `Von ${a} bis ${mid} ${tb === 1 ? 'ist es ein Zehner' : `sind es ${tb} Zehner`}. Zehner und Einer darfst du nicht einfach zusammenzählen.`], [c, 'begriff', `${c} ist das Ergebnis. Gesucht ist die Zahl, die dazukommt.`]],
           schritte: [[`Wie weit ist es von ${a} bis ${mid}?`, zb], [`Wie weit ist es von ${mid} bis ${c}?`, eb], ['Wie weit ist es zusammen?', b]] });
         return zahl(`Wie viel ist ${a} + ${b}?`, c, '', `Zerlege die ${b} in ${zb} und ${eb}. Erst kommen die Zehner dazu.`, `${a} + ${zb} = ${mid}. Dann ${mid} + ${eb} = ${c}.`, big([`${a} + ${zb} = ▢`, `▢ + ${eb} = ▢`]), {
           fallen: s === 2
@@ -445,7 +445,7 @@
       (s, r) => {
         const luecke = s === 3 && r() < .4, [ta, ea, tb, eb] = minusPaar(r, s > 1 && !luecke, s === 3), a = 10 * ta + ea, b = 10 * tb + eb, zb = 10 * tb, mid = a - zb, c = a - b;
         if (luecke) return zahl(`Welche Zahl fehlt? ${a} − ▢ = ${c}`, b, '', 'Geh erst in Zehnersprüngen zurück, dann die Einer.', `Von ${a} zurück bis ${mid} sind es ${zb}. Von ${mid} bis ${c} sind es ${eb}. Zusammen sind das ${b}.`, sprung(a, [-zb, -eb], { bogen: ['− ?', '− ?'], punkte: [`${a}`, '?', `${c}`] }), {
-          fallen: [[zb, 'schritt', `Das sind nur die Zehner. Von ${mid} bis ${c} geht auch noch etwas weg.`], [tb + eb, 'stelle', `Von ${a} bis ${mid} ${tb === 1 ? 'ist es ein Zehner' : `sind es ${tb} Zehner`}. Das sind ${zb}, nicht ${tb}.`], [c, 'begriff', `${c} ist das Ergebnis. Gesucht ist die Zahl, die weggeht.`]],
+          fallen: [[zb, 'schritt', `Das sind nur die Zehner. Von ${mid} bis ${c} geht auch noch etwas weg.`], [tb + eb, 'stelle', `Von ${a} bis ${mid} ${tb === 1 ? 'ist es ein Zehner' : `sind es ${tb} Zehner`}. Zehner und Einer darfst du nicht einfach zusammenzählen.`], [c, 'begriff', `${c} ist das Ergebnis. Gesucht ist die Zahl, die weggeht.`]],
           schritte: [[`Wie weit ist es von ${a} zurück bis ${mid}?`, zb], [`Wie weit ist es von ${mid} zurück bis ${c}?`, eb], ['Wie weit ist es zusammen?', b]] });
         return zahl(`Wie viel ist ${a} − ${b}?`, c, '', `Zerlege die ${b} in ${zb} und ${eb}. Erst gehen die Zehner weg.`, `${a} − ${zb} = ${mid}. Dann ${mid} − ${eb} = ${c}.`, big([`${a} − ${zb} = ▢`, `▢ − ${eb} = ▢`]), {
           fallen: s > 1
@@ -519,9 +519,9 @@
           return wahl(r, `Welche Aufgabe hat dasselbe Ergebnis wie ${e} + ${a}?`, `${a} + ${e}`, [[`${a} − ${e}`, 'operation', 'Beim Tauschen bleibt es plus. Nur die Reihenfolge ändert sich.'], [`${dreh} + ${e}`, 'stelle', `Zahlendreher: Aus ${a} darf nicht ${dreh} werden.`]], 'Bei plus darfst du die Zahlen tauschen.', `${e} + ${a} und ${a} + ${e} sind Tauschaufgaben. Beide ergeben ${a + e}.`, big(`${e} + ${a}`));
         }
         const b = 10 * z(r, 1, 3) + 9, nb = b + 1;
-        if (s === 1) { const a0 = z(r, 12, 98 - nb), a = a0 % 10 > 1 ? a0 : a0 + 2 - a0 % 10; return wahl(r, `Welcher Weg passt gut zu ${a} + ${b}?`, `${a} + ${nb} − 1`, [[`${a} + ${nb} + 1`, 'regel', `Mit ${nb} hast du 1 zu viel dazugezählt. Die 1 muss wieder weg.`], [`${a} + ${nb - 10} − 1`, 'begriff', `Neben der ${b} liegt die ${nb}, nicht die ${nb - 10}.`]], `Welcher Zehner liegt direkt neben der ${b}?`, `Die ${b} liegt neben der ${nb}. ${a} + ${nb} = ${a + nb}, dann 1 weg: ${a + b}.`, big(`${a} + ${b}`)); }
+        if (s === 1) { const a0 = z(r, 12, 98 - nb), a = a0 % 10 > 1 ? a0 : a0 + 2 - a0 % 10; return wahl(r, `Welcher Weg passt gut zu ${a} + ${b}?`, `${a} + ${nb} − 1`, [[`${a} + ${nb} + 1`, 'regel', `Mit ${nb} hast du 1 zu viel dazugezählt. Die 1 muss wieder weg.`], [`${a} + ${nb - 10} − 1`, 'begriff', `Welcher Zehner liegt direkt neben der ${b}? Es ist nicht die ${nb - 10}.`]], `Welcher Zehner liegt direkt neben der ${b}?`, `Die ${b} liegt neben der ${nb}. ${a} + ${nb} = ${a + nb}, dann 1 weg: ${a + b}.`, big(`${a} + ${b}`)); }
         const a0 = z(r, nb + 3, 98), a = a0 % 10 === 9 ? a0 - 1 : a0;
-        return wahl(r, `Welcher Weg passt gut zu ${a} − ${b}?`, `${a} − ${nb} + 1`, [[`${a} − ${nb} − 1`, 'regel', `Mit ${nb} hast du 1 zu viel weggenommen. Die 1 kommt wieder dazu.`], [`${a} − ${nb - 10} + 1`, 'begriff', `Neben der ${b} liegt die ${nb}, nicht die ${nb - 10}.`]], `Welcher Zehner liegt direkt neben der ${b}?`, `Die ${b} liegt neben der ${nb}. ${a} − ${nb} = ${a - nb}, dann 1 dazu: ${a - b}.`, big(`${a} − ${b}`));
+        return wahl(r, `Welcher Weg passt gut zu ${a} − ${b}?`, `${a} − ${nb} + 1`, [[`${a} − ${nb} − 1`, 'regel', `Mit ${nb} hast du 1 zu viel weggenommen. Die 1 kommt wieder dazu.`], [`${a} − ${nb - 10} + 1`, 'begriff', `Welcher Zehner liegt direkt neben der ${b}? Es ist nicht die ${nb - 10}.`]], `Welcher Zehner liegt direkt neben der ${b}?`, `Die ${b} liegt neben der ${nb}. ${a} − ${nb} = ${a - nb}, dann 1 dazu: ${a - b}.`, big(`${a} − ${b}`));
       },
       // Tauschen, Fehler beim Nachbarzehner finden, Nachbarzehner vorn
       (s, r) => {

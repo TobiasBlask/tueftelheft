@@ -47,7 +47,7 @@ globalThis.Rueckfrage = A => {
     async function frage(roh) {
       const q = String(roh).replace(/\s+/g, ' ').trim(); if (q.length < 3) return fokus('textarea'); const meins = ++lauf; o.zaehler.n++;
       d.innerHTML = `${kopf('Deine Frage zu dieser Aufgabe')}<div class="rf-denkt">${spitz('think')}<p role="status">Ich überlege …</p></div><div class="acts"><button class="btn ghost" data-a="start">Abbrechen</button></div>`;
-      const r = await Promise.race([KI.rueckfrage({ t: o.t, frage: q, verlauf: o.verlauf, titel: f?.titel || o.titel, merk: f?.merk, klasse: Modell.klasse(st()), geloest: o.geloest(), gesagt: o.gesagt(), wissen: wissen(f) || o.fids.slice(0, 2).map(x => wissen(FERTIG[x])).join('\n') }), new Promise(x => setTimeout(x, 45e3, null))]);
+      const r = await Promise.race([KI.rueckfrage({ t: o.t, frage: q, verlauf: o.verlauf, titel: f?.titel || o.titel, merk: f?.merk, klasse: Modell.klasse(st()), geloest: o.geloest(), gesagt: o.gesagt(), wissen: wissen(f) || o.fids.slice(0, 2).map(x => wissen(FERTIG[x])).join('\n') }).catch(() => null), new Promise(x => setTimeout(x, 45e3, null))]); // Ein Fehler darf das Kind nie bei „Ich überlege“ hängen lassen
       if (!offen || meins !== lauf) return;
       if (!r?.text) return start(r?.fremd ? 'Das gehört nicht zu dieser Aufgabe. Frag mich etwas zu dieser Aufgabe.' : `Darauf habe ich gerade keine sichere Antwort.${wege.length ? ' Probier einen der Wege hier.' : ''} Oder frag deine Eltern oder deine Lehrerin.`);
       o.verlauf.push([q, r.text]);

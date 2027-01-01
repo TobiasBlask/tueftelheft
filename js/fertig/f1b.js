@@ -55,7 +55,7 @@
       (s, r) => {
         const a = s === 1 ? z(r, 2, 5) : s === 2 ? z(r, 3, 7) : z(r, 1, 5), b = s === 1 ? z(r, 1, 3) : s === 2 ? z(r, 2, Math.min(5, 10 - a)) : z(r, Math.max(4, 8 - a), 10 - a), c = a + b;
         return zahl(`Wie viel ist ${a} + ${b}?`, c, '', s === 3 ? `Stell dir ${a} Plättchen vor. Zähle von dort ${b} weiter.` : `Die ${a} roten hast du schon. Zähle bei den blauen weiter.`, s === 3 ? `Fang bei ${a} an. Zähle ${b} weiter. Du landest bei ${c}. Also ${a} + ${b} = ${c}.` : `${a} ${ez(a, 'rotes', 'rote')} und ${b} ${ez(b, 'blaues', 'blaue')} Plättchen sind zusammen ${c}. Also ${a} + ${b} = ${c}.`, s === 3 ? big(`${a} + ${b}`) : f10(a, b),
-          { fallen: [[c - 1, 'rechnen', `Fast. Die ${a} hast du schon. Zähle erst ab ${a + 1} weiter.`], [c + 1, 'rechnen', s === 3 ? `Fast. Das war ein Schritt zu viel. Zähle genau ${b} weiter.` : 'Fast. Das war ein Schritt zu viel. Tippe jedes Plättchen nur einmal an.'], ...(a > b ? [[a - b, 'operation', `Du hast ${b} weggenommen. Bei plus ${ez(b, 'kommt', 'kommen')} ${b} dazu.`]] : [])] });
+          { fallen: [[c - 1, 'rechnen', `Fast. Die ${a} hast du schon. Der erste Schritt geht schon zur nächsten Zahl.`], [c + 1, 'rechnen', s === 3 ? `Fast. Das war ein Schritt zu viel. Zähle genau ${b} weiter.` : 'Fast. Das war ein Schritt zu viel. Tippe jedes Plättchen nur einmal an.'], ...(a > b ? [[a - b, 'operation', `Du hast ${b} weggenommen. Bei plus ${ez(b, 'kommt', 'kommen')} ${b} dazu.`]] : [])] });
       },
       (s, r) => {
         const a = z(r, s === 1 ? 2 : 3, s === 1 ? 5 : 7), b = z(r, s === 1 ? 1 : 2, Math.min(s + 2, 10 - a)), c = a + b;

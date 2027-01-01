@@ -82,7 +82,8 @@
       ['Wir rechnen 7 · 60 000. Die kleine Aufgabe dahinter ist 7 · 6.', big('7 · [6]0 000')],
       ['60 000 sind 6 Zehntausender. 7 mal 6 Zehntausender sind 42 Zehntausender.', big(['7 · 6 ZT', '= 42 ZT'])],
       ['Trag die 42 in die Stellentafel ein: Die 2 steht bei den Zehntausendern, die 4 links daneben.', stt(['', [4, 2, '', '', '', '']])],
-      ['Die leeren Stellen bekommen Nullen. Das Ergebnis ist 420 000.', big('7 · 60 000 = 420 000')]
+      ['Die leeren Stellen bekommen Nullen. Das Ergebnis ist 420 000.', big('7 · 60 000 = 420 000')],
+      ['Auch die Hälfte geht so: 30 000 sind 30 Tausender. Die Hälfte sind 15 Tausender, also 15 000.', model('30 000', '15 000', '15 000')]
     ],
     anders: [
       ['Sprich die Aufgabe laut: dreißigtausend plus vierzigtausend.', big('30 000 + 40 000')],
@@ -123,7 +124,7 @@
         const k = s === 1 ? (halb ? 2 * z(r, 1, 4) : z(r, 2, 4)) : s === 2 ? (halb ? aus(r, [3, 5, 7, 9]) : u === 100000 ? aus(r, [1.5, 2.5, 3.5, 4.5]) : z(r, 6, 9)) : halb ? aus(r, [13, 25, 37, 49, 56, 72, 94, 100]) : aus(r, [6.5, 12.5, 18.5, 24.5, 27.5, 36, 47.5, 50]);
         const n = k * u, x = halb ? n / 2 : n * 2, kl = GROSS[u / 10];
         return halb
-          ? zahl(`Wie viel ist die Hälfte von ${tsd(n)}?`, x, '', s === 1 ? `Denk an die Hälfte von ${k}.` : `${tsd(n)} sind ${tsd(k * 10)} ${kl}. Davon die Hälfte?`, s === 1 ? `Die Hälfte von ${k} ist ${k / 2}. Also ist die Hälfte von ${tsd(n)} genau ${tsd(x)}.` : `${tsd(n)} sind ${tsd(k * 10)} ${kl}. Die Hälfte davon sind ${tsd(k * 5)} ${kl}, also ${tsd(x)}.`, model(tsd(n), '?', '?'),
+          ? zahl(`Wie viel ist die Hälfte von ${tsd(n)}?`, x, '', s === 1 ? `Die Hälfte heißt: geteilt durch 2. Die kleine Aufgabe ist ${k} : 2. Welche Stelle gehört dazu?` : `${tsd(n)} sind ${tsd(k * 10)} ${kl}. Davon die Hälfte?`, s === 1 ? `Die Hälfte von ${k} ist ${k / 2}. Also ist die Hälfte von ${tsd(n)} genau ${tsd(x)}.` : `${tsd(n)} sind ${tsd(k * 10)} ${kl}. Die Hälfte davon sind ${tsd(k * 5)} ${kl}, also ${tsd(x)}.`, model(tsd(n), '?', '?'),
             { fallen: [[n * 2, 'begriff', 'Das ist das Doppelte. Gesucht ist die Hälfte.'], [x / 10, 'stelle', 'Da fehlt eine Null. Zwei Hälften müssen zusammen wieder die ganze Zahl ergeben.'], ...(k % 2 ? [[Math.floor(k / 2) * u, 'rechnen', `Das ist zu wenig: Zweimal diese Zahl ergibt nur ${tsd(2 * Math.floor(k / 2) * u)}.`]] : [])] })
           : zahl(`Wie viel ist das Doppelte von ${tsd(n)}?`, x, '', `Rechne ${tsd(n)} + ${tsd(n)}.`, `${tsd(n)} + ${tsd(n)} = ${tsd(x)}.`, model('?', tsd(n), tsd(n)),
             { fallen: [...(Number.isInteger(n / 2) ? [[n / 2, 'begriff', 'Das ist die Hälfte. Gesucht ist das Doppelte.']] : []), [x / 10, 'stelle', 'Da fehlt eine Null. Das Doppelte ist größer als die Zahl selbst.'], [x * 10, 'stelle', 'Da ist eine Null zu viel. Das Doppelte ist zweimal die Zahl, nicht zwanzigmal.']] });
@@ -166,7 +167,7 @@
         const i = [0, 1, z(r, 1, 2)][s - 1], ziel = r() < (s === 1 ? .35 : .5) ? 2 : 1; let l, c; do { l = plusZahlen(s, r); c = spalten(l); } while (c[i].u !== ziel || (i && !c[i - 1].u));
         const sp = c[i].s, u = c[i].u, rein = i ? c[i - 1].u : 0, ohne = Math.floor((sp - rein) / 10);
         return zahl(`Du addierst die drei Zahlen. Welchen Übertrag nimmst du von den ${STELLE[i]}n mit zu den ${STELLE[i + 1]}n?`, u, '', i ? `Zähl die ${STELLE[i]} zusammen. Der Übertrag von rechts zählt mit.` : 'Zähl die drei Einer zusammen. Wie viele Zehner stecken in der Summe?', `${STELLE[i]}: ${l.map(v => zi(v, i)).join(' + ')}${rein ? ` + ${rein}` : ''} = ${sp}. Du schreibst ${sp % 10} und nimmst ${u} als Übertrag mit.`, plusBild(l, i),
-          { fallen: [[sp % 10, 'begriff', 'Das ist die Ziffer, die du hinschreibst. Der Übertrag ist der Zehner der Spaltensumme.'], [sp, 'begriff', 'Das ist die ganze Spaltensumme. Der Übertrag ist nur ihr Zehner.'], ...(u === 2 ? [[1, 'regel', `Die Spaltensumme ist ${sp}. Darin stecken 2 Zehner, also ist der Übertrag 2.`]] : []), [ohne, 'schritt', 'Der Übertrag von rechts zählt in dieser Spalte mit.']], schritte: [[i ? `Wie viel ergeben die ${STELLE[i]} zusammen, mit dem Übertrag von rechts?` : 'Wie viel ergeben die drei Einer zusammen?', sp], ['Wie viele Zehner stecken in dieser Zahl?', u]] });
+          { fallen: [[sp % 10, 'begriff', 'Das ist die Ziffer, die du hinschreibst. Der Übertrag ist der Zehner der Spaltensumme.'], [sp, 'begriff', 'Das ist die ganze Spaltensumme. Der Übertrag ist nur ihr Zehner.'], ...(u === 2 ? [[1, 'regel', `Die Spaltensumme ist ${sp}. Wie viele Zehner stecken darin?`]] : []), [ohne, 'schritt', 'Der Übertrag von rechts zählt in dieser Spalte mit.']], schritte: [[i ? `Wie viel ergeben die ${STELLE[i]} zusammen, mit dem Übertrag von rechts?` : 'Wie viel ergeben die drei Einer zusammen?', sp], ['Wie viele Zehner stecken in dieser Zahl?', u]] });
       },
       (s, r) => {
         const n = s + 3, A = +mische(r, [1, 2, 3, 4, 5, 6, 7, 8, 9]).slice(0, n).join(''), m = s === 1 ? 2 : z(r, 2, n - 2), B = +mische(r, [1, 2, 3, 4, 5, 6, 7, 8, 9]).slice(0, m).join(''), k = s === 3 ? z(r, m - 2, m - 1) : m - 1, x = zi(B, k);
@@ -217,19 +218,19 @@
         if (s === 1) {
           const zz = z(r, 2, 9), a = h * 100 + zz * 10 + e, b = bh * 100 + bz * 10 + be, einer = r() < .5;
           return einer
-            ? zahl(`${a} − ${b}: Du entbündelst einen Zehner für die Einer. Wie viele Einer hast du dann oben?`, e + 10, '', 'Ein Zehner ist so viel wert wie 10 Einer. Die kommen zu den Einern dazu.', `Aus einem Zehner werden 10 Einer. Bei den Einern stand oben ${e}. Jetzt sind es ${e} + 10 = ${e + 10}. Dann geht ${e + 10} − ${be} = ${e + 10 - be}.`, stt(['', [h, zz, e]], ['−', [bh, bz, be]]), { fallen: [[10, 'schritt', `Die 10 neuen Einer kommen zu der ${e} dazu, die oben schon steht.`], [e, 'schritt', 'So viele waren es vorher. Jetzt kommen 10 Einer dazu.'], [e + 1, 'stelle', 'Ein Zehner bringt 10 Einer, nicht einen.']] })
+            ? zahl(`${a} − ${b}: Du entbündelst einen Zehner für die Einer. Wie viele Einer hast du dann oben?`, e + 10, '', 'Ein Zehner ist so viel wert wie 10 Einer. Die kommen zu den Einern dazu.', `Aus einem Zehner werden 10 Einer. Bei den Einern stand oben ${e}. Jetzt sind es ${e} + 10 = ${e + 10}. Dann geht ${e + 10} − ${be} = ${e + 10 - be}.`, stt(['', [h, zz, e]], ['−', [bh, bz, be]]), { fallen: [[10, 'schritt', 'Die 10 neuen Einer kommen zu den Einern dazu, die oben schon stehen.'], [e, 'schritt', 'So viele waren es vorher. Jetzt kommen die Einer aus dem Zehner dazu.'], [e + 1, 'stelle', 'Ein Zehner bringt mehr als einen Einer. Wie viele Einer stecken in einem Zehner?']] })
             : zahl(`${a} − ${b}: Du entbündelst einen Zehner für die Einer. Wie viele Zehner bleiben oben?`, zz - 1, '', 'Einer der Zehner ist jetzt zu 10 Einern geworden.', `Oben waren ${zz} Zehner. Einer davon wurde zu 10 Einern. ${zz === 2 ? 'Es bleibt 1 Zehner' : `Es bleiben ${zz - 1} Zehner`}.`, stt(['', [h, zz, e]], ['−', [bh, bz, be]]), { fallen: [[zz, 'schritt', 'So viele waren es vorher. Einer davon ist zu 10 Einern geworden.'], [zz + 10, 'begriff', 'Die 10 kommen zu den Einern, nicht zu den Zehnern.']] });
         }
         if (s === 2) {
           const a = t * 1000 + h * 100 + e, b = z(r, 1, t - 1) * 1000 + bh * 100 + bz * 10 + be, zehner = r() < .5, pic = stt(['', [t, h, 0, e]], ['−', ziffern(b)]);
           const why = `Bei den Zehnern steht 0. Ein Hunderter wird zu 10 Zehnern, einer davon zu 10 Einern. Oben stehen dann ${h - 1} Hunderter und 9 Zehner.`;
           return zehner
-            ? zahl(`${tsd(a)} − ${tsd(b)}: Du entbündelst für die Einer. Wie viele Zehner stehen danach oben?`, 9, '', 'Bei den Zehnern steht 0. Woher bekommen sie etwas? Und was geben sie weiter?', why, pic, { fallen: [[10, 'regel', 'Aus dem Hunderter werden 10 Zehner. Einer davon wird aber gleich zu 10 Einern.'], [0, 'schritt', 'Die 0 bleibt nicht. Sie bekommt 10 vom Hunderter und gibt 1 an die Einer weiter.']], schritte: [['Ein Hunderter wird entbündelt. Wie viele Zehner sind das?', 10], ['Ein Zehner wandert zu den Einern. Wie viele Zehner bleiben?', 9]] })
+            ? zahl(`${tsd(a)} − ${tsd(b)}: Du entbündelst für die Einer. Wie viele Zehner stehen danach oben?`, 9, '', 'Bei den Zehnern steht 0. Woher bekommen sie etwas? Und was geben sie weiter?', why, pic, { fallen: [[10, 'regel', 'Aus dem Hunderter werden 10 Zehner. Einer davon wird aber gleich zu 10 Einern.'], [0, 'schritt', 'Die 0 bleibt nicht. Sie bekommt 10 vom Hunderter. Was gibt sie an die Einer weiter?']], schritte: [['Ein Hunderter wird entbündelt. Wie viele Zehner sind das?', 10], ['Ein Zehner wandert zu den Einern. Wie viele Zehner bleiben?', 9]] })
             : zahl(`${tsd(a)} − ${tsd(b)}: Du entbündelst für die Einer. Wie viele Hunderter stehen danach oben?`, h - 1, '', 'Bei den Zehnern steht 0. Also muss ein Hunderter helfen.', why, pic, { fallen: [[h, 'schritt', 'Ein Hunderter wurde entbündelt. Oben ist dort jetzt 1 weniger.'], [9, 'ablesen', 'Die 9 steht danach bei den Zehnern. Gefragt sind die Hunderter.'], [h + 10, 'begriff', 'Die Hunderter bekommen nichts dazu. Sie geben einen ab.']] });
         }
         const a = t * 1000 + e, b = z(r, 1, t - 1) * 1000 + z(r, 1, 9) * 100 + bz * 10 + be, wo = z(r, 1, 3), pic = stt(['', [t, 0, 0, e]], ['−', ziffern(b)]);
         return zahl(`${tsd(a)} − ${tsd(b)}: Du entbündelst für die Einer. Wie viele ${STELLE[wo]} stehen danach oben?`, wo === 3 ? t - 1 : 9, '', 'Zehner und Hunderter sind 0. Der Tausender muss helfen. Geh dann Stelle für Stelle nach rechts.', `Ein Tausender wird zu 10 Hundertern, einer davon zu 10 Zehnern, einer davon zu 10 Einern. Oben steht dann ${t - 1}, 9, 9 und ${e + 10}.`, pic,
-          { fallen: wo === 3 ? [[t, 'schritt', 'Ein Tausender wurde entbündelt. Oben ist dort jetzt 1 weniger.'], [9, 'ablesen', 'Die 9 steht bei den Hundertern und Zehnern. Gefragt sind die Tausender.']] : [[10, 'regel', `Es kommen zwar 10 ${STELLE[wo]} an. Einer davon wandert aber gleich weiter nach rechts.`], [0, 'schritt', 'Die 0 bleibt nicht. Sie bekommt 10 von links und gibt 1 nach rechts weiter.']] });
+          { fallen: wo === 3 ? [[t, 'schritt', 'Ein Tausender wurde entbündelt. Oben ist dort jetzt 1 weniger.'], [9, 'ablesen', 'Die 9 steht bei den Hundertern und Zehnern. Gefragt sind die Tausender.']] : [[10, 'regel', `Es kommen zwar 10 ${STELLE[wo]} an. Einer davon wandert aber gleich weiter nach rechts.`], [0, 'schritt', 'Die 0 bleibt nicht. Sie bekommt 10 von links. Was gibt sie nach rechts weiter?']] });
       },
       (s, r) => {
         const [a, b] = minusPaar(s, r), x = a - b, A = tsd(a), B = tsd(b), nw = nullWeg(a, b);
@@ -257,7 +258,8 @@
       ['Wir überschlagen 62 318 − 28 745, bevor wir genau rechnen.', big('62 318 − 28 745')],
       ['Runde beide auf Zehntausender: 62 318 ist ungefähr 60 000, 28 745 ungefähr 30 000.', big(['62 318 ≈ [60 000]', '28 745 ≈ [30 000]'])],
       ['Rechne im Kopf: 60 000 − 30 000 = 30 000. Das Ergebnis liegt in der Nähe von 30 000.', big('60 000 − 30 000 = 30 000')],
-      ['Schriftlich kommt 33 573 heraus. Das passt. 3 573 oder 91 063 wären sicher falsch.', unter('−', 62318, 28745, 33573)]
+      ['Schriftlich kommt 33 573 heraus. Das passt. 3 573 oder 91 063 wären sicher falsch.', unter('−', 62318, 28745, 33573)],
+      ['Reichen 9 000 € für alle drei? Runde jeden Preis: 4 000 + 2 000 + 5 000 = 11 000. Das Geld reicht nicht.', tab(['Wunsch', 'Preis'], ['Tablets', '3 812 €'], ['Regale', '2 145 €'], ['Bühne', '4 879 €'])]
     ],
     anders: [
       ['Du kannst das Ergebnis auch einzäunen. Runde beide Zahlen ab: 4 000 + 3 000 = 7 000. Das ist zu wenig.', big(['4 862 + 3 197', '> 4 000 + 3 000'])],
@@ -282,10 +284,11 @@
         const w = stimmt ? x : plus ? aus(r, [s === 3 ? Math.floor(x / 10) : x * 10 + z(r, 1, 9), Math.abs(a - b)]) : aus(r, [a + b, Math.floor(x / 10)]), ja = 'Ja, das kann stimmen.', nein = 'Nein, das kann nicht stimmen.', ue = `${tsd(ra)} ${op} ${tsd(rb)} = ${tsd(est)}`;
         return wahl(r, `${aus(r, NAMEN)} rechnet ${tsd(a)} ${op} ${tsd(b)} = ${tsd(w)}. Kann das stimmen? Prüfe mit einem Überschlag.`, stimmt ? ja : nein, stimmt ? [[nein, 'rechnen', `Überschlage noch einmal: ${ue}. Das liegt nah an ${tsd(w)}.`]] : [[ja, 'schritt', `Überschlage: ${ue}. Liegt ${tsd(w)} in der Nähe?`]], `Runde beide Zahlen auf ${GROSS[st]} und rechne im Kopf.`, `Überschlag: ${ue}. ${stimmt ? `${tsd(w)} liegt in der Nähe. Es kann stimmen.` : `${tsd(w)} liegt weit daneben. Richtig ist ${tsd(x)}.`}`, unter(op, a, b, w));
       },
+      // Reicht das Geld? Stufe 1 hat zwei Preise wie in Klasse 3 („Überschlagen“) und im Clip; drei Preise zeigt „Zeig es mir“ (Schritt 5), sie kommen ab Stufe 2.
       (s, r) => {
-        const st = [100, 1000, 10000][s - 1], kr = () => nahe(r, st, 17, 48), p = [kr(), kr(), kr()], rp = p.map(n => Math.round(n / st) * st), est = summe(rp), reicht = r() < .5, B = est + (reicht ? 2 : -2) * st;
+        const st = [100, 1000, 10000][s - 1], kr = () => nahe(r, st, 17, 48), p = s === 1 ? [kr(), kr()] : [kr(), kr(), kr()], rp = p.map(n => Math.round(n / st) * st), est = summe(rp), reicht = r() < .5, B = est + (reicht ? 2 : -2) * st;
         const [wer, dinge] = [['Der Sportverein', ['Bälle', 'Trikots', 'Tornetze']], ['Die Schule', ['Tablets', 'Regale', 'Bühne']], ['Die Stadt', ['Spielplatz', 'Radweg', 'Brunnen']]][s - 1], ja = 'Ja, das Geld reicht.', nein = 'Nein, das Geld reicht nicht.', ue = `${rp.map(tsd).join(' + ')} = ${tsd(est)}`;
-        return wahl(r, `${wer} hat ${tsd(B)} €. Die Liste zeigt, was ${s === 3 ? 'gebaut' : 'gekauft'} werden soll. Reicht das Geld? Überschlage.`, reicht ? ja : nein, [[reicht ? nein : ja, 'schritt', `Überschlage: ${ue}. Vergleiche das mit ${tsd(B)} €.`]], `Runde jeden Preis auf ${GROSS[st]} und zähle zusammen.`, `Überschlag: ${ue}. Das ist deutlich ${reicht ? 'weniger' : 'mehr'} als ${tsd(B)} €. Genau sind es ${tsd(summe(p))} €.`, tab(['Wunsch', 'Preis'], ...dinge.map((d, i) => [d, `${tsd(p[i])} €`])));
+        return wahl(r, `${wer} hat ${tsd(B)} €. Die Liste zeigt, was ${s === 3 ? 'gebaut' : 'gekauft'} werden soll. Reicht das Geld? Überschlage.`, reicht ? ja : nein, [[reicht ? nein : ja, 'schritt', `Überschlage: ${ue}. Vergleiche das mit ${tsd(B)} €.`]], `Runde jeden Preis auf ${GROSS[st]} und zähle zusammen.`, `Überschlag: ${ue}. Das ist deutlich ${reicht ? 'weniger' : 'mehr'} als ${tsd(B)} €. Genau sind es ${tsd(summe(p))} €.`, tab(['Wunsch', 'Preis'], ...dinge.slice(0, p.length).map((d, i) => [d, `${tsd(p[i])} €`])));
       }
     ]
   });
@@ -327,7 +330,7 @@
         const i = [1, 2, z(r, 2, 3)][s - 1]; let a, d, u; do { [a, d] = malZahl(s === 1 ? 1 : s === 2 ? 2 : 3, r); u = 0; for (let k = 0; k < i; k++) u = Math.floor((zi(a, k) * d + u) / 10); } while (!u);
         const c = zi(a, i), p = c * d + u, letzte = i === len(a) - 1;
         return zahl(`Du rechnest ${tsd(a)} · ${d}. Welche Ziffer schreibst du bei den ${STELLE[i]}n ins Ergebnis?`, p % 10, '', `Rechne ${c} · ${d}. Dann kommt die kleine Merkzahl aus dem Bild dazu.`, `${c} · ${d} = ${c * d}, plus die Merkzahl ${u} sind ${p}. Du schreibst die ${p % 10}${p > 9 ? (letzte ? ` und davor die ${Math.floor(p / 10)}` : ` und merkst dir ${Math.floor(p / 10)}`) : ''}.`, malBild(a, d, i),
-          { fallen: [[c * d % 10, 'rechnen', `Das ist die letzte Ziffer von ${c} · ${d}. Die Merkzahl ${u} kommt noch dazu.`], ...(p > 9 ? [[Math.floor(p / 10), 'begriff', 'Das ist die neue Merkzahl. Hingeschrieben wird die letzte Ziffer.']] : []), [(c + u) * d % 10, 'vorrang', 'Erst malnehmen, dann die Merkzahl addieren.']], schritte: [[`Wie viel ist ${c} · ${d}?`, c * d], ...(p > 9 ? [[`Zähle die Merkzahl ${u} dazu.`, p], ['Welche Ziffer davon schreibst du hin?', p % 10]] : [[`Zähle die Merkzahl ${u} dazu.`, p]])] });
+          { fallen: [[c * d % 10, 'rechnen', `Das ist die letzte Ziffer von ${c} · ${d}. Die Merkzahl kommt noch dazu.`], ...(p > 9 ? [[Math.floor(p / 10), 'begriff', 'Das ist die neue Merkzahl. Hingeschrieben wird die letzte Ziffer.']] : []), [(c + u) * d % 10, 'vorrang', 'Erst malnehmen, dann die Merkzahl addieren.']], schritte: [[`Wie viel ist ${c} · ${d}?`, c * d], ...(p > 9 ? [[`Zähle die Merkzahl ${u} dazu.`, p], ['Welche Ziffer davon schreibst du hin?', p % 10]] : [[`Zähle die Merkzahl ${u} dazu.`, p]])] });
       },
       (s, r) => {
         const [a, d] = malZahl(s, r), x = a * d, A = tsd(a);
@@ -426,12 +429,12 @@
           if (w.q) return zahl(`Du rechnest ${tsd(n)} : ${d} und holst die ${`${n}`[w.pos]} herunter. Jetzt teilst du ${w.teil} : ${d}. Welche Ziffer kommt ins Ergebnis?`, w.q, '', `Wie oft passt die ${d} in ${w.teil}?`, `${w.q} · ${d} = ${w.ab}. Die ${d} passt ${w.q}-mal in ${w.teil}. Also kommt eine ${w.q} ins Ergebnis.`, teilBild(n, d, k),
             { fallen: [[0, 'rechnen', `Die ${d} passt in ${w.teil} hinein. Eine 0 kommt nur, wenn sie gar nicht hineinpasst.`], [w.teil, 'begriff', `Das ist die Zahl, die du teilst. Gefragt ist, wie oft die ${d} hineinpasst.`]] });
           return zahl(`Du rechnest ${tsd(n)} : ${d} und holst die ${`${n}`[w.pos]} herunter. Jetzt teilst du ${w.teil} : ${d}. Welche Ziffer kommt ins Ergebnis?`, 0, '', `Wie oft passt die ${d} in ${w.teil}?`, `Die ${d} ist größer als ${w.teil}. Sie passt 0-mal hinein. Also kommt eine 0 ins Ergebnis. Erst danach holst du die nächste Ziffer.`, teilBild(n, d, k),
-            { fallen: [...(danach ? [[danach.q, 'schritt', `Dafür musst du erst die nächste Ziffer holen. Vorher kommt für ${w.teil} : ${d} eine 0 ins Ergebnis.`]] : []), [1, 'rechnen', `${d} ist größer als ${w.teil}. Sie passt kein einziges Mal hinein.`], [w.teil, 'begriff', `Das ist die Zahl, die du teilst. Gefragt ist, wie oft die ${d} hineinpasst.`]] });
+            { fallen: [...(danach ? [[danach.q, 'schritt', `Dafür musst du erst die nächste Ziffer holen. Wie oft passt die ${d} vorher in die ${w.teil}?`]] : []), [1, 'rechnen', `${d} ist größer als ${w.teil}. Wie oft passt sie dann hinein?`], [w.teil, 'begriff', `Das ist die Zahl, die du teilst. Gefragt ist, wie oft die ${d} hineinpasst.`]] });
         }
         let t, k; do { t = teilZahl(s === 3 ? 2 : s, r); k = t.weg.findIndex((w, i) => w.rest && i < t.weg.length - 1) + 1; } while (!k);
         const { n, d, weg } = t, vor = weg[k - 1], w = weg[k], neu = `${n}`[w.pos];
         return zahl(`Du rechnest ${tsd(n)} : ${d}. Im Bild bleibt ${vor.rest} übrig. Du holst die ${neu} herunter. Welche Zahl teilst du jetzt durch ${d}?`, w.teil, '', 'Der Rest bleibt vorn stehen. Die heruntergeholte Ziffer kommt rechts daneben.', `${vor.teil} − ${vor.ab} = ${vor.rest}. Die ${vor.rest} und die heruntergeholte ${neu} stehen nebeneinander: ${w.teil}. Weiter geht es mit ${w.teil} : ${d}.`, teilBild(n, d, k, { offen: true }),
-          { fallen: [[+neu, 'schritt', `Der Rest ${vor.rest} zählt mit. Er steht vor der ${neu}.`], [vor.rest + +neu, 'rechnen', 'Die beiden Ziffern werden nicht addiert. Sie stehen nebeneinander.'], [+neu * 10 + vor.rest, 'stelle', 'Der Rest steht vorn, die heruntergeholte Ziffer dahinter.']] });
+          { fallen: [[+neu, 'schritt', `Der Rest zählt mit. Er steht vor der ${neu}.`], [vor.rest + +neu, 'rechnen', 'Die beiden Ziffern werden nicht addiert. Sie stehen nebeneinander.'], [+neu * 10 + vor.rest, 'stelle', 'Der Rest steht vorn, die heruntergeholte Ziffer dahinter.']] });
       },
       (s, r) => {
         if (s < 3) { // Die Null im Ergebnis kommt erst auf Stufe 3 dran.
@@ -472,7 +475,8 @@
     anders: [
       ['Der Rest zeigt, wie weit 683 hinter der letzten Zahl der Fünferreihe liegt. Das ist 680.', { k: 'strahl', von: 675, bis: 685, teile: 10, zeige: [0, 5, 10], marken: [[8, '683']] }],
       ['680 : 5 geht auf: Das sind 136. Die 683 liegt 3 weiter.', big(['680 : 5 = 136', '683 = 680 + [3]'])],
-      ['Darum ist 683 : 5 = 136 Rest 3. Erst bei 685 geht es wieder auf: 137.', big(['683 : 5 = 136 Rest 3', '685 : 5 = 137'])]
+      ['Darum ist 683 : 5 = 136 Rest 3. Erst bei 685 geht es wieder auf: 137.', big(['683 : 5 = 136 Rest 3', '685 : 5 = 137'])],
+      ['Und 4 239 : 7? Nach 42 : 7 = 6 kommt die 3. Die 7 passt nicht in die 3: Schreib 0. Dann 39 : 7 = 5 Rest 4.', teilBild(4239, 7, 9, { rest: true })]
     ],
     gen: [
       (s, r) => {
@@ -481,9 +485,10 @@
           { fallen: [[q, 'begriff', 'Das ist das Ergebnis vor dem Rest. Gefragt ist, was übrig bleibt.'], [d - R, 'regel', 'So viel fehlt bis zur nächsten Zahl, die aufgeht. Der Rest ist das, was übrig ist.'], [R + d, 'schritt', `${R + d} ist nicht kleiner als ${d}. Da passt die ${d} noch einmal hinein.`]], schritte: [[`Teile ${tsd(n)} schriftlich durch ${d}. Welche Zahl steht vor dem Rest?`, q], [`Wie viel ist ${tsd(q)} · ${d}?`, q * d], [`Wie viel fehlt von ${tsd(q * d)} bis ${tsd(n)}?`, R]] });
       },
       (s, r) => {
-        const { n, d, q, R } = restZahl(s, r), weg = teilWeg(n, d), lang = `${teilText(n, d)}. Also ${tsd(n)} : ${d} = ${tsd(q)} Rest ${R}.`;
-        return zahl(`${tsd(n)} : ${d} = ▢ Rest ${R}. Welche Zahl gehört ins Kästchen?`, q, '', `Teile schriftlich. Beginne links: Wie oft passt die ${d} in ${weg[0].teil}?`, lang.length <= 200 ? lang : `${tsd(q)} · ${d} = ${tsd(q * d)} und ${tsd(q * d)} + ${R} = ${tsd(n)}. Also ${tsd(n)} : ${d} = ${tsd(q)} Rest ${R}.`, teilBild(n, d, 0),
-          { fallen: [[q + 1, 'rechnen', `Das ist zu viel: ${tsd(q + 1)} · ${d} = ${tsd((q + 1) * d)}. Das ist mehr als ${tsd(n)}.`], [ohneRest(n, d), 'schritt', 'Du hast jede Ziffer für sich geteilt. Was übrig bleibt, wandert zur nächsten Ziffer.'], [R, 'begriff', 'Das ist der Rest. Gefragt ist die Zahl davor.']], schritte: [[`Wie oft passt die ${d} in ${weg[0].teil}?`, weg[0].q], ['Rechne Stelle für Stelle weiter. Welche Zahl steht vor dem Rest?', q]] });
+        const { n, d, q, R } = restZahl(s, r), weg = teilWeg(n, d), lang = `${teilText(n, d)}. Also ${tsd(n)} : ${d} = ${tsd(q)} Rest ${R}.`, ohne0 = +`${q}`.replace(/0/g, ''), nullen = `${q}`.length - `${ohne0}`.length;
+        // Auf Stufe 3 kann im Ergebnis eine Null stehen (bekannt aus „Schriftlich teilen“, hier in „Erklär es anders“, Schritt 4): Der Tipp nennt die Regel.
+        return zahl(`${tsd(n)} : ${d} = ▢ Rest ${R}. Welche Zahl gehört ins Kästchen?`, q, '', s === 3 ? `Beginne links: Wie oft passt die ${d} in ${weg[0].teil}? Passt sie später einmal nicht hinein, schreib eine 0.` : `Teile schriftlich. Beginne links: Wie oft passt die ${d} in ${weg[0].teil}?`, lang.length <= 200 ? lang : `${tsd(q)} · ${d} = ${tsd(q * d)} und ${tsd(q * d)} + ${R} = ${tsd(n)}. Also ${tsd(n)} : ${d} = ${tsd(q)} Rest ${R}.`, teilBild(n, d, 0),
+          { fallen: [[q + 1, 'rechnen', `Das ist zu viel: ${tsd(q + 1)} · ${d} = ${tsd((q + 1) * d)}. Das ist mehr als ${tsd(n)}.`], [ohneRest(n, d), 'schritt', 'Du hast jede Ziffer für sich geteilt. Was übrig bleibt, wandert zur nächsten Ziffer.'], [R, 'begriff', 'Das ist der Rest. Gefragt ist die Zahl davor.'], ...(nullen ? [[ohne0, 'stelle', `${nullen > 1 ? 'Da fehlen Nullen' : 'Da fehlt eine Null'}. Passt die ${d} einmal nicht hinein, kommt eine 0 ins Ergebnis.`]] : [])], schritte: [[`Wie oft passt die ${d} in ${weg[0].teil}?`, weg[0].q], ['Rechne Stelle für Stelle weiter. Welche Zahl steht vor dem Rest?', q]] });
       },
       (s, r) => {
         const { n, d, q, R } = restZahl(s, r), R2 = R + 1 < d ? R + 1 : R - 1;
@@ -499,7 +504,7 @@
         const eier = [`${N} Eier kommen in Schachteln. In jede Schachtel passen ${d} Eier.`, 'Wie viele Eier bleiben am Ende übrig?', 'Wie viele Schachteln werden ganz voll?'];
         const [lage, fRest, fZahl] = aus(r, [[eier, [`${d} Kinder teilen ${N} Murmeln gerecht.`, 'Wie viele Murmeln bleiben übrig?', 'Wie viele Murmeln bekommt jedes Kind?']], [eier, [`Ein Bäcker packt ${N} Brötchen in Tüten. In jede Tüte kommen ${d} Brötchen.`, 'Wie viele Brötchen bleiben am Ende übrig?', 'Wie viele Tüten werden ganz voll?']], [[`Eine Fabrik packt ${N} Stifte in Schachteln. In jede Schachtel passen ${d} Stifte.`, 'Wie viele Stifte bleiben am Ende übrig?', 'Wie viele Schachteln werden ganz voll?'], [`${N} Flaschen kommen in Kästen. In jeden Kasten passen ${d} Flaschen.`, 'Wie viele Flaschen bleiben am Ende übrig?', 'Wie viele Kästen werden ganz voll?']]][s - 1]);
         return zahl(`${lage} ${rest ? fRest : fZahl}`, rest ? R : q, '', `Rechne ${N} : ${d}. Lies die Frage dann noch einmal: Was ist gesucht?`, `${N} : ${d} = ${tsd(q)} Rest ${R}. ${rest ? `Übrig bleibt der Rest: ${R}.` : `Gefragt ist die Zahl vor dem Rest: ${tsd(q)}.`}`, lage.includes('Kinder teilen') ? model(N, ...Array(d).fill('?'), 'Rest') : model(N, `${d}`, `${d}`, '…', 'Rest'),
-          { fallen: [[rest ? q : R, 'begriff', rest ? 'Das ist die Zahl vor dem Rest. Gefragt ist, was übrig bleibt.' : 'Das ist der Rest. Gefragt ist die Zahl davor.'], [rest ? d - R : q + 1, rest ? 'regel' : 'schritt', rest ? 'So viel fehlt, bis es wieder aufgeht. Der Rest ist das, was übrig ist.' : `Dafür reicht der Rest ${R} nicht mehr. Er ist kleiner als ${d}.`]] });
+          { fallen: [[rest ? q : R, 'begriff', rest ? 'Das ist die Zahl vor dem Rest. Gefragt ist, was übrig bleibt.' : 'Das ist der Rest. Gefragt ist die Zahl davor.'], [rest ? d - R : q + 1, rest ? 'regel' : 'schritt', rest ? 'So viel fehlt, bis es wieder aufgeht. Der Rest ist das, was übrig ist.' : `Dafür reicht der Rest ${R} nicht mehr. Er ist kleiner als ${d}.`], ...(!rest && `${q}`.includes('0') ? [[+`${q}`.replace(/0/g, ''), 'stelle', `${/0.*0/.test(`${q}`) ? 'Da fehlen Nullen' : 'Da fehlt eine Null'}. Passt die ${d} einmal nicht hinein, kommt eine 0 ins Ergebnis.`]] : [])] });
       }
     ]
   });
@@ -559,9 +564,9 @@
       },
       (s, r) => {
         const f = aus(r, [1, 2]), k = z(r, 2, 8), abc = z(r, 123, 876), d = z(r, 3, 8), h = z(r, 2, 9), G = tsd(k * 1000), M = tsd((k + z(r, 1, 9 - k)) * 1000 + 500), H = h * 100;
-        const [t, ok, falsch] = s === 1 ? [`${tsd(k * 1000 - f)} + ${abc}`, `${G} + ${abc}, dann ${f} weg`, [[`${G} + ${abc}, dann ${f} dazu`, 'operation', `Mit ${G} hast du ${f} zu viel dazugezählt. Die muss wieder weg.`], [`${G} + ${abc + f}`, 'regel', 'Wird eine Zahl größer, muss die andere kleiner werden. Sonst wächst die Summe.']]]
-          : s === 2 ? [`${M} − ${tsd(k * 1000 - f)}`, `${M} − ${G}, dann ${f} dazu`, [[`${M} − ${G}, dann ${f} weg`, 'operation', `Mit ${G} hast du ${f} zu viel abgezogen. Die bekommst du zurück.`], [`${M} − ${tsd((k - 1) * 1000)}, dann ${f} dazu`, 'ablesen', `${tsd(k * 1000 - f)} liegt ganz nah an ${G}. Nimm diese glatte Zahl.`]]]
-            : [`${d} · ${H - f}`, `${d} · ${H}, dann ${d} · ${f} weg`, [[`${d} · ${H}, dann ${f} weg`, 'regel', `Die ${f} war in jeder der ${d} Zahlen zu viel. Es muss ${d} · ${f} weg.`], [`${d} · ${H}, dann ${d} · ${f} dazu`, 'operation', `${H} ist größer als ${H - f}. Du hast zu viel und musst abziehen.`]]];
+        const [t, ok, falsch] = s === 1 ? [`${tsd(k * 1000 - f)} + ${abc}`, `${G} + ${abc}, dann ${f} weg`, [[`${G} + ${abc}, dann ${f} dazu`, 'operation', `Mit ${G} hast du ${f} zu viel dazugezählt. Was muss dann mit der ${f} passieren?`], [`${G} + ${abc + f}`, 'regel', 'Wird eine Zahl größer, muss die andere kleiner werden. Sonst wächst die Summe.']]]
+          : s === 2 ? [`${M} − ${tsd(k * 1000 - f)}`, `${M} − ${G}, dann ${f} dazu`, [[`${M} − ${G}, dann ${f} weg`, 'operation', `Mit ${G} hast du ${f} zu viel abgezogen. Was muss dann mit der ${f} passieren?`], [`${M} − ${tsd((k - 1) * 1000)}, dann ${f} dazu`, 'ablesen', `Welche glatte Zahl liegt ganz nah an ${tsd(k * 1000 - f)}? Mit der rechnest du.`]]]
+            : [`${d} · ${H - f}`, `${d} · ${H}, dann ${d} · ${f} weg`, [[`${d} · ${H}, dann ${f} weg`, 'regel', `Die ${f} war in jeder der ${d} Zahlen zu viel. Wie oft muss sie dann weg?`], [`${d} · ${H}, dann ${d} · ${f} dazu`, 'operation', `${H} ist größer als ${H - f}. Hast du dann zu viel oder zu wenig?`]]];
         return wahl(r, `Welcher Kopfweg passt zu ${t}?`, ok, falsch, 'Welche glatte Zahl liegt ganz in der Nähe? Hast du damit zu viel oder zu wenig gerechnet?', `Richtig ist: ${ok}. Erst mit der glatten Zahl rechnen, dann genau das ausgleichen, was zu viel war.`, big(t));
       },
       (s, r) => {

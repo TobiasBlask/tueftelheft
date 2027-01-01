@@ -121,7 +121,7 @@
         const zz = z(r, s === 1 ? 2 : 1, s === 1 ? 5 : 9); let e = z(r, s === 1 ? 1 : 0, 9); if (e === zz) e = (e + 3) % 10;
         const n = zz * 10 + e;
         if (s === 3) return zahl(`Wie viel ist die ${zz} in der Zahl ${n} wert?`, zz * 10, '', `Wo steht die ${zz}: bei den Zehnern oder bei den Einern?`, `Die ${zz} steht links, bei den Zehnern. ${mz(zz, 'Zehner ist', 'Zehner sind')} ${zz * 10}.`, big(`[${zz}]${e}`),
-          { fallen: [[zz, 'stelle', `Die ${zz} steht bei den Zehnern. Jeder Zehner ist 10 wert.`], [n, 'ablesen', `${n} ist die ganze Zahl. Gefragt ist nur der Wert der ${zz}.`]] });
+          { fallen: [[zz, 'stelle', `Die ${zz} steht bei den Zehnern. Wie viel ist sie dort wert?`], [n, 'ablesen', `${n} ist die ganze Zahl. Gefragt ist nur der Wert der ${zz}.`]] });
         const zehner = r() < .5;
         return zahl(`Wie viele ${zehner ? 'Zehner' : 'Einer'} hat die Zahl ${n}?`, zehner ? zz : e, '', 'Die Zehner stehen links, die Einer rechts.', `${n} hat ${zA(zz)} und ${eA(e)}.`, s === 1 ? stumm(zz, e) : big(`${n}`),
           { fallen: zehner ? [[e, 'stelle', `Die ${e} steht rechts, bei den Einern. Die Zehner stehen links.`], [zz * 10, 'begriff', `${zz * 10} ist der Wert der Zehner. Gefragt ist ihre Anzahl.`]] : [[zz, 'stelle', `Die ${zz} steht links, bei den Zehnern. Die Einer stehen rechts.`]] });
@@ -537,10 +537,10 @@
       (s, r) => { // im Alltag
         if (s === 3) {
           const [[a], [b]] = mische(r, KIND), ding = aus(r, ['Sticker', 'Murmeln', 'Karten', 'Kekse']), n = z(r, 21, 99), ok = n % 2 === 0, ja = 'Ja, beide bekommen gleich viele', nein = 'Nein, 1 bleibt übrig';
-          return wahl(r, `${a} teilt ${n} ${ding} gerecht mit ${b}. Geht das genau auf?`, ok ? ja : nein, [[ok ? nein : ja, 'regel', `${n} endet auf ${n % 10}. Das ist ${par(n)}. ${ok ? 'Gerade Zahlen kannst du gerecht teilen.' : 'Bei ungeraden Zahlen bleibt 1 übrig.'}`]], 'Ist die Zahl gerade oder ungerade?', `${n} endet auf ${n % 10}, ist also ${par(n)}. ${ok ? 'Beide bekommen gleich viele.' : 'Nach dem Teilen bleibt 1 übrig.'}`, big(`${n} ${ding}`));
+          return wahl(r, `${a} teilt ${n} ${ding} gerecht mit ${b}. Geht das genau auf?`, ok ? ja : nein, [[ok ? nein : ja, 'regel', `${n} endet auf ${n % 10}. Das ist ${par(n)}. Kannst du solche Zahlen gerecht in zwei Teile teilen?`]], 'Ist die Zahl gerade oder ungerade?', `${n} endet auf ${n % 10}, ist also ${par(n)}. ${ok ? 'Beide bekommen gleich viele.' : 'Nach dem Teilen bleibt 1 übrig.'}`, big(`${n} ${ding}`));
         }
         const n = s === 1 ? z(r, 5, 16) : z(r, 17, 30), allein = n % 2 === 1, ja = 'Ja, 1 Kind bleibt allein', nein = 'Nein, alle haben einen Partner';
-        return wahl(r, `${n} Kinder stellen sich zu zweit auf. Bleibt ein Kind allein?`, allein ? ja : nein, [[allein ? nein : ja, 'begriff', `${n} ist ${par(n)}. ${allein ? 'Da bleibt immer 1 übrig.' : 'Da geht es genau auf.'}`]], 'Zu zweit heißt: in Paaren. Ist die Zahl gerade oder ungerade?', `${n} ist ${par(n)}. ${allein ? 'Ein Kind findet keinen Partner.' : 'Jedes Kind findet einen Partner.'}`, s === 1 ? paare(n) : big(`${n} Kinder`));
+        return wahl(r, `${n} Kinder stellen sich zu zweit auf. Bleibt ein Kind allein?`, allein ? ja : nein, [[allein ? nein : ja, 'begriff', `${n} ist ${par(n)}. Was heißt das, wenn alle Kinder Paare bilden?`]], 'Zu zweit heißt: in Paaren. Ist die Zahl gerade oder ungerade?', `${n} ist ${par(n)}. ${allein ? 'Ein Kind findet keinen Partner.' : 'Jedes Kind findet einen Partner.'}`, s === 1 ? paare(n) : big(`${n} Kinder`));
       }
     ]
   });
@@ -803,7 +803,7 @@
         const q = 'Du ziehst oft und legst die Kugel immer zurück. Welche Farbe kommt wohl öfter?', H = 'Zähle die roten und die blauen Kugeln.';
         if (s === 2 && r() < .35) { const n = z(r, 3, 5); return wahl(r, q, gleich, ['Rot', 'Blau'].map(f => [f, 'regel', 'Zähle nach: Gibt es von einer Farbe wirklich mehr Kugeln?']), H, `Es gibt gleich viele: ${n} rote und ${n} blaue. Beide Farben kommen etwa gleich oft.`, kugeln(n, n)); }
         const klein = s === 1 ? z(r, 1, 3) : z(r, 3, 5), gross = klein + (s === 1 ? z(r, 3, 5) : 1), rot = r() < .5, a = rot ? gross : klein, b = rot ? klein : gross, sieger = rot ? 'Rot' : 'Blau';
-        return wahl(r, q, sieger, [[rot ? 'Blau' : 'Rot', 'ablesen', `Zähle nach: ${rb(a, b)}. Wovon gibt es mehr?`], [gleich, 'regel', 'Es gibt zwei Farben, aber nicht gleich viele Kugeln. Mehr Kugeln heißt: kommt öfter.']], H, `Es gibt ${rb(a, b)}. Von ${sieger} sind mehr da. Darum kommt ${sieger} wohl öfter.`, kugeln(a, b));
+        return wahl(r, q, sieger, [[rot ? 'Blau' : 'Rot', 'ablesen', 'Zähle die roten und die blauen Kugeln nach. Wovon gibt es mehr?'], [gleich, 'regel', 'Es gibt zwei Farben, aber nicht gleich viele Kugeln. Mehr Kugeln heißt: kommt öfter.']], H, `Es gibt ${rb(a, b)}. Von ${sieger} sind mehr da. Darum kommt ${sieger} wohl öfter.`, kugeln(a, b));
       },
       (s, r) => { // Von der Liste zum Beutel
         const [wer] = aus(r, KIND);
@@ -824,7 +824,7 @@
         }
         const fair = s === 2 && r() < .4, klein = z(r, 2, 4), gross = fair ? klein : klein + z(r, 2, 4), rot = r() < .5, a = rot ? gross : klein, b = rot ? klein : gross, sieger = rot ? A : B, q = `${A} gewinnt bei Rot. ${B} gewinnt bei Blau. Wer gewinnt wohl öfter?`, H = 'Wie viele Kugeln gibt es für jedes Kind?';
         if (fair) return wahl(r, q, gleich, [A, B].map(k => [k, 'regel', 'Zähle nach: Gibt es für ein Kind wirklich mehr Kugeln?']), H, `Es gibt gleich viele rote und blaue Kugeln. Das Spiel ist gerecht. Beide gewinnen etwa gleich oft.`, kugeln(a, b));
-        return wahl(r, q, sieger, [[rot ? B : A, 'ablesen', `Zähle nach: ${a} rote und ${b} blaue Kugeln. Für wen gibt es mehr?`], [gleich, 'regel', 'Zwei Kinder, aber ungleich viele Kugeln. Das Spiel ist nicht gerecht.']], H, `Es gibt ${a} rote und ${b} blaue Kugeln. Für ${sieger} sind mehr Kugeln im Beutel. ${sieger} gewinnt wohl öfter.`, kugeln(a, b));
+        return wahl(r, q, sieger, [[rot ? B : A, 'ablesen', 'Zähle die roten und die blauen Kugeln nach. Für wen gibt es mehr?'], [gleich, 'regel', 'Zwei Kinder, aber ungleich viele Kugeln. Das Spiel ist nicht gerecht.']], H, `Es gibt ${a} rote und ${b} blaue Kugeln. Für ${sieger} sind mehr Kugeln im Beutel. ${sieger} gewinnt wohl öfter.`, kugeln(a, b));
       },
       (s, r) => { // Öfter heißt nicht sicher
         const [wer, pron] = aus(r, KIND);

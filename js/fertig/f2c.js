@@ -623,7 +623,8 @@
     anders: [
       ['1 Zentimeter ist etwa so breit wie dein kleiner Finger.', lin(0, 1, 8, 'gelb')],
       ['Messen heißt: Wie oft passt 1 Zentimeter in die Raupe?', lin(2, 6, 8, 'green')],
-      ['Zähle die Stücke von der 2 bis zur 6. Es sind 4. Die Raupe ist 4 cm lang.', lin(2, 6, 8, 'green')]
+      ['Zähle die Stücke von der 2 bis zur 6. Es sind 4. Die Raupe ist 4 cm lang.', lin(2, 6, 8, 'green')],
+      ['Schätzen geht auch ohne Lineal. Lege in Gedanken Finger an den Stift: etwa 15. Er ist etwa 15 cm lang.', lin(0, 15, 15, 'pink')]
     ],
     gen: [
       // Länge ablesen
@@ -642,8 +643,13 @@
         if (x === bis) return wahl(r, q, `Nein, es sind ${l} cm`, [[`Ja, es sind ${bis} cm`, 'ablesen', `Der Anfang liegt an der ${von}, nicht an der 0. Zähle die Zentimeter dazwischen.`], [`Nein, es sind ${bis + von} cm`, 'operation', 'Das Stück vor dem Anfang gehört nicht dazu. Es geht ab, es kommt nicht dazu.']], hint, `Der Anfang liegt an der ${von}, das Ende an der ${bis}. Dazwischen liegen ${bis} − ${von} = ${l} Zentimeter.`, pic);
         return wahl(r, q, `Ja, es sind ${l} cm`, [[`Nein, es sind ${bis} cm`, 'ablesen', `Die ${bis} steht nur am Ende. Der Anfang liegt aber an der ${von}.`]], hint, `Von der ${von} bis zur ${bis} sind es ${bis} − ${von} = ${l} Zentimeter. ${name} hat richtig gezählt.`, pic);
       },
-      // Längen schätzen
+      // Längen schätzen. Stufe 1 bleibt beim Clip: Von Zahl zu Zahl ist es ein Zentimeter. Das Schätzen zeigt „Erklär es anders“ (Schritt 4), es kommt ab Stufe 2.
       (s, r) => {
+        if (s === 1) {
+          const max = z(r, 6, 12), von = z(r, 0, max - 1);
+          return zahl('Das gelbe Stück ist einen Zentimeter lang. Wie viele Zentimeter hat das ganze Lineal?', max, 'cm', 'Von Zahl zu Zahl ist es immer ein Zentimeter. Wie viele solche Stücke sind es von der 0 bis zum Ende?', `Von der 0 bis zur ${max} sind es ${max} Stücke. Jedes ist einen Zentimeter lang. Das Lineal hat ${max} Zentimeter.`, lin(von, von + 1, max, 'gelb'),
+            { fallen: [[max + 1, 'ablesen', 'Du hast die Striche gezählt. Zähle die Stücke zwischen den Strichen.'], [1, 'ablesen', 'So lang ist nur das gelbe Stück. Gefragt ist das ganze Lineal.'], [von + 1, 'ablesen', 'Dort endet das gelbe Stück. Das Lineal geht noch weiter.']] });
+        }
         const [ding, v, f1, f2] = aus(r, KURZ), satz = w => w < v ? `Das ist zu kurz. 1 Zentimeter ist nur so breit wie ein Finger.` : `Das ist zu lang. Zeig ${w} Zentimeter mit den Händen und vergleiche.`;
         return wahl(r, `Das gelbe Stück ist einen Zentimeter lang. Wie lang ist ${ding} ungefähr?`, `${v} cm`, [[`${f1} cm`, 'einheit', satz(f1)], [`${f2} cm`, 'einheit', satz(f2)]], 'Das Lineal im Bild ist 10 Zentimeter lang. Vergleiche in Gedanken.', `${gross(ding)} ist ungefähr ${v} Zentimeter lang. Miss gern einmal nach.`, lin(0, 1, 10, 'gelb'));
       }
@@ -674,7 +680,8 @@
     anders: [
       ['Eine Zehnerstange ist 10 Zentimeter lang.', { k: 'dienes', z: 1, lab: false }],
       ['Lege 10 Stangen hintereinander. Zähle mit: 10, 20, 30 und so weiter bis 100.', stab({})],
-      ['100 Zentimeter sind 1 Meter. So lang ist ein großer Schritt.', big('100 cm = 1 m')]
+      ['100 Zentimeter sind 1 Meter. So lang ist ein großer Schritt.', big('100 cm = 1 m')],
+      ['Die Hälfte davon ist ein halber Meter: 5 Stangen. Das sind 50 Zentimeter.', stab({ 50: 'halber Meter', 100: '1 m' })]
     ],
     gen: [
       // Meter oder Zentimeter?
@@ -696,13 +703,13 @@
         const G = 'beide sind gleich lang', hint = '1 Meter sind 100 Zentimeter. Ein halber Meter sind 50 Zentimeter.', Z = n => `${n} Zentimeter`;
         if (s === 1 || (s === 2 && r() < .3)) {
           const x = 5 * z(r, 4, 19), kurz = r() < .5;
-          return wahl(r, `Was ist ${kurz ? 'kürzer' : 'länger'}: 1 Meter oder ${Z(x)}?`, kurz ? Z(x) : '1 Meter', [[kurz ? '1 Meter' : Z(x), 'einheit', `${kurz ? '1 ist die kleinere Zahl' : `${x} ist die größere Zahl`}. Aber 1 Meter sind 100 Zentimeter. Vergleiche noch einmal.`], [G, 'einheit', `1 Meter sind 100 Zentimeter. Vergleiche das mit ${x} Zentimetern.`]], hint, `1 Meter sind 100 Zentimeter. Das ist mehr als ${Z(x)}.${kurz ? ` ${Z(x)} sind also kürzer.` : ''}`, big(['1 m', `${x} cm`]));
+          return wahl(r, `Was ist ${kurz ? 'kürzer' : 'länger'}: 1 Meter oder ${Z(x)}?`, kurz ? Z(x) : '1 Meter', [[kurz ? '1 Meter' : Z(x), 'einheit', `${kurz ? '1 ist die kleinere Zahl' : `${x} ist die größere Zahl`}. Aber wie viele Zentimeter hat ein Meter? Vergleiche noch einmal.`], [G, 'einheit', `Wie viele Zentimeter hat ein Meter? Vergleiche das mit ${x} Zentimetern.`]], hint, `1 Meter sind 100 Zentimeter. Das ist mehr als ${Z(x)}.${kurz ? ` ${Z(x)} sind also kürzer.` : ''}`, big(['1 m', `${x} cm`]));
         }
         if (s === 2) {
           const x = aus(r, [100, 30, 40, 45, 50, 55, 60, 70]);
-          if (x === 100) return wahl(r, 'Was ist länger: 1 Meter oder 100 Zentimeter?', G, [['100 Zentimeter', 'einheit', '100 ist die größere Zahl. Aber 1 Meter sind genau 100 Zentimeter.'], ['1 Meter', 'einheit', '1 Meter sind genau 100 Zentimeter. Vergleiche noch einmal.']], hint, '1 Meter sind genau 100 Zentimeter. Beide sind gleich lang.', big(['1 m', '100 cm']));
+          if (x === 100) return wahl(r, 'Was ist länger: 1 Meter oder 100 Zentimeter?', G, [['100 Zentimeter', 'einheit', '100 ist die größere Zahl. Aber wie viele Zentimeter hat ein Meter? Vergleiche noch einmal.'], ['1 Meter', 'einheit', 'Wie viele Zentimeter hat ein Meter? Vergleiche dann noch einmal.']], hint, '1 Meter sind genau 100 Zentimeter. Beide sind gleich lang.', big(['1 m', '100 cm']));
           const H = 'ein halber Meter', ri = x > 50 ? Z(x) : x < 50 ? H : G, satz = `Ein halber Meter sind 50 Zentimeter. ${Z(x)} sind ${x > 50 ? 'mehr' : x < 50 ? 'weniger' : 'genauso viel'}.`;
-          return wahl(r, `Was ist länger: ein halber Meter oder ${Z(x)}?`, ri, [H, Z(x), G].filter(o => o !== ri).map(o => [o, 'einheit', `Ein halber Meter sind 50 Zentimeter. Vergleiche das mit ${x} Zentimetern.`]), hint, satz, stab({ 50: 'halber Meter', 100: '1 m' }));
+          return wahl(r, `Was ist länger: ein halber Meter oder ${Z(x)}?`, ri, [H, Z(x), G].filter(o => o !== ri).map(o => [o, 'einheit', `Wie viele Zentimeter hat ein halber Meter? Vergleiche das mit ${x} Zentimetern.`]), hint, satz, stab({ 50: 'halber Meter', 100: '1 m' }));
         }
         const halb = r() < .5, ziel = halb ? 50 : 100, was = halb ? 'ein halber Meter' : '1 Meter', a = 10 * z(r, halb ? 1 : 2, halb ? 3 : 6), su = aus(r, halb ? [40, 50, 60, 60] : [80, 90, 90, 100]), b = su - a, ri = su === ziel ? G : su > ziel ? 'die zwei Stäbe' : was;
         return wahl(r, `Zwei Stäbe liegen hintereinander: ${Z(a)} und ${Z(b)}. Was ist länger: die zwei Stäbe oder ${was}?`, ri, ['die zwei Stäbe', was, G].filter(o => o !== ri).map(o => [o, 'rechnen', `Rechne erst ${a} + ${b}. Vergleiche das Ergebnis dann mit ${ziel} Zentimetern.`]),
@@ -798,13 +805,14 @@
       ['Wie spät ist es? Der kleine Zeiger steht zwischen 4 und 5.', uhr(4, 35)],
       ['Die 4 ist schon vorbei. Also ist es 4 Uhr und ein paar Minuten.', uhr(4, 35)],
       ['Der große Zeiger steht auf der 7. Zähle mit: 5, 10, 15, 20, 25, 30, 35.', uhr(4, 35)],
-      ['Es ist 4 Uhr 35. Die Digitaluhr zeigt 4:35 Uhr.', uhr(4, 35, { digital: true })]
+      ['Es ist 4 Uhr 35. Die Digitaluhr zeigt 4:35 Uhr.', uhr(4, 35, { digital: true })],
+      ['Wie lange noch bis 5 Uhr? Zähle von 35 weiter bis 60: Das sind 5 Fünferschritte, also 25 Minuten.', { k: 'sprung', von: 35, spruenge: [5, 5, 5, 5, 5] }]
     ],
     anders: [
       ['Die Zahlen auf der Uhr sind für die Stunden. Für die Minuten rechnest du mal 5.', tab(['Zahl', 'Minuten'], ['1', '5'], ['2', '10'], ['3', '15'], ['6', '30'], ['9', '45'], ['12', '60'])],
       ['Der große Zeiger steht auf der 8? Das sind 8 · 5 = 40 Minuten.', uhr(2, 40)],
       ['Auf der 12 ist die Runde voll: 60 Minuten. Eine neue Stunde fängt an.', uhr(3, 0)],
-      ['Eine Minute ist kurz: So lange zählst du ruhig bis 60. Eine Stunde sind 60 Minuten.', big(['1 Minute: bis 60 zählen', '1 Stunde = 60 Minuten'])]
+      ['Eine Minute ist kurz: Zähl ruhig bis 60. Zähneputzen dauert 3 Minuten. Ein Kinofilm dauert 2 Stunden.', tab(['Das dauert', 'so lange'], ['bis 60 zählen', '1 Minute'], ['Zähne putzen', '3 Minuten'], ['Kinofilm', '2 Stunden'], ['Ferien', 'viele Tage'])]
     ],
     gen: [
       // Minuten am großen Zeiger ablesen
@@ -815,11 +823,11 @@
         return zahl(`Der große Zeiger steht auf der ${k}. Wie viele Minuten sind seit der vollen Stunde um?`, m, 'min', 'Von Zahl zu Zahl sind es 5 Minuten. Zähle in Fünferschritten.', k === 1 ? 'Von der 12 bis zur 1 ist es 1 Schritt. Das sind 5 Minuten.' : `${k} Schritte mit je 5 Minuten: ${schritte5(k)}. Das sind ${m} Minuten.`, uhr(h, m),
           { fallen: [[k, 'ablesen', `Die ${k} steht auf der Uhr. Für die Minuten zählst du aber in Fünferschritten.`], [m + 5, 'rechnen', 'Das ist ein Fünferschritt zu weit. Zähle noch einmal mit.'], ...(k > 1 ? [[m - 5, 'rechnen', 'Das ist ein Fünferschritt zu wenig. Zähle noch einmal mit.']] : [])] });
       },
-      // Zeigeruhr und Digitaluhr
+      // Zeigeruhr und Digitaluhr. Stufe 1 fragt nach der Schreibweise aus dem Clip („Du schreibst 10:20 Uhr“); das Wort Digitaluhr kommt ab Stufe 2 („Zeig es mir“, Schritt 4)
       (s, r) => {
         const [h, m] = minute(s, r), k = m / 5, n = nach(h);
         const roh = [`${h}:${zw(k)} Uhr`, 'ablesen', `Die ${k} auf der Uhr bedeutet ${k === 1 ? 'einen Fünferschritt' : `${k} Fünferschritte`}. Wie viele Minuten sind das?`], getauscht = [digi(k, h % 12 * 5), 'ablesen', 'Du hast die Zeiger vertauscht. Der kurze, dicke Zeiger zeigt die Stunde.'], spaeter = [digi(n, m), 'ablesen', `Der kleine Zeiger ist noch nicht bei der ${n}. Welche Stunde ist es also noch?`];
-        return wahl(r, 'Welche Digitaluhr zeigt dieselbe Zeit?', digi(h, m), m >= 35 ? [roh, spaeter, getauscht] : [roh, getauscht, spaeter], 'Erst die Stunde vom kleinen Zeiger. Dann die Minuten in Fünferschritten bis zum großen Zeiger.',
+        return wahl(r, s === 1 ? 'Wie schreibst du diese Uhrzeit?' : 'Welche Digitaluhr zeigt dieselbe Zeit?', digi(h, m), m >= 35 ? [roh, spaeter, getauscht] : [roh, getauscht, spaeter], 'Erst die Stunde vom kleinen Zeiger. Dann die Minuten in Fünferschritten bis zum großen Zeiger.',
           `Der kleine Zeiger ist hinter der ${h}. Der große steht auf der ${k}: Das sind ${m} Minuten. Also ${digi(h, m)}.`, uhr(h, m));
       },
       // Uhr auf die Minute stellen (Fünferschritte)
@@ -830,11 +838,24 @@
       // Wie lange noch bis zur vollen Stunde?
       (s, r) => {
         const [name] = aus(r, NAMEN), h = z(r, 1, 11), m = s === 1 ? aus(r, [20, 40, 50, 45, 15]) : 5 * z(r, 1, 11), rest = 60 - m, n = h + 1;
+        // Stufe 1 bleibt beim Clip: vom großen Zeiger in Fünferschritten weiterzählen bis zur 12. Das Ergänzen bis 60 zeigt „Zeig es mir“ (Schritt 5), es kommt ab Stufe 2.
+        if (s === 1) {
+          const k = z(r, 6, 11), w = 12 - k;
+          return zahl(`Der große Zeiger steht auf der ${k}. Wie viele Minuten braucht er noch bis zur 12?`, 5 * w, 'min', `Von Zahl zu Zahl sind es 5 Minuten. Zähle in Fünferschritten von der ${k} bis zur 12.`, w === 1 ? 'Von der 11 bis zur 12 ist es ein Schritt. Das sind 5 Minuten.' : `Von der ${k} bis zur 12 sind es ${w} Schritte mit je 5 Minuten: ${schritte5(w)}. Das sind ${5 * w} Minuten.`, uhr(h, 5 * k),
+            { fallen: [[w, 'ablesen', 'Das sind die Schritte bis zur 12. Wie viele Minuten dauert ein Schritt?'], [5 * k, 'begriff', 'So viele Minuten sind schon um. Gefragt ist der Weg vom großen Zeiger bis zur 12.'], [5 * w + 5, 'rechnen', `Zähle die Schritte, nicht die Zahlen. Der erste Schritt geht von der ${k} zur ${k + 1}.`]],
+              schritte: [[`Wie viele Schritte sind es von der ${k} bis zur 12?`, w], ['Jeder Schritt dauert 5 Minuten. Wie viele Minuten sind das?', 5 * w]] });
+        }
         return zahl(s === 3 ? `Der Bus fährt um ${n} Uhr. Jetzt ist es ${digi(h, m)}. Wie viele Minuten muss ${name} warten?` : `Es ist ${digi(h, m)}. Wie viele Minuten fehlen bis ${n} Uhr?`, rest, 'min', 'Eine Stunde hat 60 Minuten. Zähle in Fünferschritten bis zur 12.', `Von ${m} bis 60 fehlen ${rest}. Probe: ${m} + ${rest} = 60.`, uhr(h, m),
           { fallen: [[m, 'begriff', `${m} Minuten sind schon um. Gefragt ist, wie viele bis zur vollen Stunde fehlen.`], [100 - m, 'regel', 'Eine Stunde hat 60 Minuten, nicht 100. Zähle nur bis 60.']], schritte: [['Wie viele Minuten hat eine Stunde?', 60], [`Wie viel fehlt von ${m} bis 60?`, rest]] });
       },
-      // Minuten oder Stunden? Stützpunkte für Zeitspannen
+      // Minuten oder Stunden? Stützpunkte für Zeitspannen. Stufe 1 bleibt beim Clip (eine Stunde hat 60 Minuten). Was Minuten, Stunden oder Tage dauert, zeigt „Erklär es anders“ (Schritt 4), es kommt ab Stufe 2.
       (s, r) => {
+        if (s === 1) {
+          const x = aus(r, [20, 30, 40, 45, 50, 60, 70, 80, 90]), kurz = r() < .5, St = 'eine Stunde', Mi = `${x} Minuten`, G = 'beide sind gleich lang', ri = x === 60 ? G : (x < 60) === kurz ? Mi : St;
+          const satz = o => x === 60 ? 'Wie viele Minuten hat eine Stunde? Vergleiche dann noch einmal.' : o !== G && x < 60 ? `${o === St ? '1 ist die kleinere Zahl' : `${x} ist die größere Zahl`}. Aber wie viele Minuten hat eine Stunde? Vergleiche noch einmal.` : `Wie viele Minuten hat eine Stunde? Vergleiche das mit ${x} Minuten.`;
+          return wahl(r, `Was ist ${kurz ? 'kürzer' : 'länger'}: eine Stunde oder ${Mi}?`, ri, [St, Mi, G].filter(o => o !== ri).map(o => [o, 'einheit', satz(o)]), 'Eine ganze Runde vom großen Zeiger ist eine Stunde. Wie viele Minuten sind das?',
+            `Eine Stunde hat 60 Minuten. ${x === 60 ? 'Das sind genauso viele. Beide sind gleich lang.' : `${Mi} sind ${x > 60 ? 'mehr' : 'weniger'}. ${ri === St ? 'Eine Stunde ist' : `${Mi} sind`} also ${kurz ? 'kürzer' : 'länger'}.`}`, big(['1 Stunde', Mi]));
+        }
         const [q, v, u] = aus(r, DAUER), min = u === 'min', M = `${v} Minuten`, S = `${v} Stunden`, D = `${v} Tage`;
         return wahl(r, q, min ? M : S, [min ? [S, 'einheit', `In ${S} läuft der große Zeiger ${v}-mal ganz herum. Das ist viel zu lang.`] : [M, 'einheit', `${M} sind kürzer als eine große Pause. Das ist viel zu kurz.`], ...(s > 1 ? [[D, 'einheit', `${D} heißt: ${v}-mal aufstehen und wieder schlafen gehen. Das ist viel zu lang.`]] : [])],
           'In einer Minute zählst du ruhig bis 60. In einer Stunde läuft der große Zeiger einmal ganz herum.', min ? `${M} passt. In ${S} läuft der große Zeiger ${v}-mal ganz herum. Das wäre viel zu lang.` : `${S} passt. ${M} wären kürzer als eine große Pause.`, big(s > 1 ? ['Minuten, Stunden', 'oder Tage?'] : 'Minuten oder Stunden?'));

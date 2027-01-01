@@ -127,3 +127,13 @@ test('Lehrplan: Jeder Kurs hat einen Eintrag, Grundlagen kommen vorher, Lektione
 test('Generatoren liefern in jeder Stufe gültige Aufgaben', () => {
   for (const id in GEN) { assert.ok(LEHRPLAN[id], id); GEN[id].forEach((g, i) => { for (let n = 0; n < 60; n++) { const t = g(1 + n % 3, Math.random); try { assert.ok(t.q && t.hint && t.why && solve[t.type], 'unvollständig'); assert.ok(!/NaN|undefined|Infinity/.test(JSON.stringify(t)), 'Rechenfehler im Text'); assert.ok(t.q.length <= 130, 'Frage zu lang'); solve[t.type](t); } catch (e) { e.message = `${id} ${i}: ${e.message} · ${JSON.stringify(t).slice(0, 300)}`; throw e; } } }); }
 });
+
+// Jeder Kurs braucht ein Kursbild; ohne Eintrag zeigt die Kursauswahl eine leere Fläche.
+test('Jeder Kurs hat ein Kursbild', () => {
+  require('../js/kunst.js');
+  for (const c of COURSES) {
+    const bild = Kunst.ART[c.id];
+    assert.ok(typeof bild === 'string' && bild.length > 40, `${c.id}: kein Kursbild in js/kunst.js`);
+    assert.ok(!/undefined|NaN/.test(Kunst.art(c.id)), `${c.id}: Kursbild enthält undefined oder NaN`);
+  }
+});

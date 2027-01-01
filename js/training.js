@@ -33,7 +33,7 @@ globalThis.Training = A => {
     const f = F(fid), s = st(); let e = null;
     if (s.ki && (await KI.status()).anbieter) {
       const d = document.createElement('dialog'); d.className = 'schritte denkt'; d.innerHTML = `${spitz('think')}<p>Ich überlege mir etwas für dich …</p>`; document.body.append(d); let weg = false; d.addEventListener('cancel', () => { weg = true; }); d.showModal();
-      e = await Promise.race([KI.erklaere({ t, antwort: typeof v === 'number' ? Mathe.de(v, 6) : v, titel: f.titel, merk: f.merk, klasse: M.klasse(s), thema: thema() }), new Promise(r => setTimeout(r, 15e3, null))]); d.remove(); if (weg) return;
+      e = await Promise.race([KI.erklaere({ t, antwort: typeof v === 'number' ? Mathe.de(v, 6) : v, titel: f.titel, merk: f.merk, klasse: M.klasse(s), thema: thema() }).catch(() => null), new Promise(r => setTimeout(r, 15e3, null))]); d.remove(); if (weg) return;
     }
     if (e) { const saetze = e.split(/(?<=[.?!])\s+(?=[A-ZÄÖÜ])/), teile = []; saetze.forEach((x, i) => { i % 2 && saetze.length > 3 ? teile[teile.length - 1] += ` ${x}` : teile.push(x); }); await schritte(teile.map(x => [x, null]), 'Spitz erklärt es dir anders. Diese Erklärung hat eine KI geschrieben.', 'Ich versuche es'); }
     else await schritte(f.anders, `${f.titel}: anders erklärt`, 'Ich versuche es');

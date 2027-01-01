@@ -36,7 +36,7 @@
   const STIL = 'Du bist Spitz, ein freundlicher Bleistift in einer Mathe-App für Kinder mit ADHS. Schreibe Deutsch mit sehr kurzen Hauptsätzen und einfachen Wörtern. Duze das Kind. Kein Lob, keine Ausrufe, keine Emojis, kein Markdown, keine Rückfrage.';
   async function erklaere({ t, antwort, titel, merk, klasse, thema }) {
     if (!(await status()).anbieter) return null;
-    const loesung = t.type === 'choice' ? t.options[t.answer] : t.show || Mathe.de(t.answer, 6) + (t.unit ? ` ${t.unit}` : '');
+    const loesung = loesungVon(t);
     const text = `Klasse: ${klasse}\nThema: ${titel}\nMerksatz: ${merk || '-'}\nAufgabe: ${t.q}\nRichtige Lösung (geprüft, nicht verraten): ${loesung}\nLösungsweg (geprüft): ${t.why}${t.schritte ? `\nZwischenschritte (geprüft): ${t.schritte.map(([q, a]) => `${q} ${Mathe.de(a, 6)}`).join(' | ')}` : ''}\nAntwort des Kindes: ${antwort ?? 'keine'}${thema ? `\nDas Kind mag: ${thema}` : ''}`;
     const r = await frage(`${STIL} Das Kind hat die Aufgabe noch nicht richtig. Finde heraus, welcher Gedanke hinter seiner Antwort steckt, und erkläre den entscheidenden Gedanken auf einem neuen Weg, am liebsten mit einem Bild aus dem Alltag und kleinen Zahlen. Nenne das Ergebnis der Aufgabe nicht. Rechne nur, was du ganz sicher weißt.`, text, [{ name: 'erklaerung', beschreibung: 'Zwei bis vier sehr kurze Sätze, zusammen höchstens 260 Zeichen.' }]);
     const e = sauber(r?.erklaerung, 340); if (!e || !rechnungenStimmen(e)) return null;
@@ -47,7 +47,9 @@
   // ---------- Rückfrage des Kindes zu genau dieser Aufgabe ----------
   // Einheiten hinter Zahlen stören das Nachrechnen: „7 cm · 4 cm = 28 cm²“ wird als 7 · 4 = 28 geprüft
   const ohneEinheit = t => String(t).replace(/(\d)\s*(?:€|ct|km|cm|dm|mm|m|kg|mg|g|t|ml|l|min|h|s)[²³]?(?![a-zäöüß])/g, '$1');
-  const loesungVon = t => t.type === 'choice' ? (typeof t.options?.[t.answer] === 'string' ? t.options[t.answer] : '(ein Bild)') : t.show || Mathe.de(t.answer, 6) + (t.unit ? ` ${t.unit}` : '');
+  // Nicht jede Aufgabe hat eine Zahl als Lösung: Antippen und Sortieren haben Listen, Zeichnen und Falten gar keinen Text.
+  const alsText = v => typeof v === 'number' ? Mathe.de(v, 6) : typeof v === 'string' ? v : Array.isArray(v) && v.length && v.every(x => typeof x === 'number' || typeof x === 'string') ? v.map(alsText).join(', ') : '(steht im Lösungsweg)';
+  const loesungVon = t => t.type === 'choice' ? (typeof t.options?.[t.answer] === 'string' ? t.options[t.answer] : '(ein Bild)') : t.show || alsText(t.answer) + (t.unit ? ` ${t.unit}` : '');
   /** Verrät der Text die Lösung einer noch offenen Aufgabe? */
   function verraet(t, e) {
     if (t.type === 'number') return !zahlen(t.q).some(z => gleich(z, Math.abs(t.answer))) && zahlen(e).some(z => gleich(z, Math.abs(t.answer)));

@@ -34,6 +34,6 @@ for (const id of FERTIGE) if (!nur || nur.includes(FERTIG[id].kurs)) test(id, ()
 });
 
 // Klasse 1 bis 4 ist noch nicht aufgenommen: Dort spricht bis dahin die Stimme des Geräts. Was aufgenommen ist, muss passen.
-test('Aufnahmen: jeder Clip ab Klasse 5 hat eine Tondatei mit einem Abschnitt je Szene und Merksatz', () => {
-  require('../js/ton.js'); for (const id of FERTIGE) { const z = TON.clips[id]; if (!z && FERTIG[id].klasse <= 4) continue; assert.ok(z, `${id}: keine Aufnahme`); assert.strictEqual(z.length, FERTIG[id].clip.length + 1, id); z.forEach(([a, b], i) => assert.ok(b - a > .5 && b - a < 16 && (!i || a >= z[i - 1][1] - .001), `${id} Satz ${i + 1}: ${a}–${b}`)); assert.ok(fs.statSync(path.join(__dirname, `../ton/${id}.m4a`)).size > 2e4, id); }
+test('Aufnahmen: jeder Clip hat eine Tondatei mit einem Abschnitt je Szene und Merksatz', () => {
+  require('../js/ton.js'); for (const id of FERTIGE) { const z = TON.clips[id]; assert.ok(z, `${id}: keine Aufnahme`); assert.strictEqual(z.length, FERTIG[id].clip.length + 1, id); z.forEach(([a, b], i) => assert.ok(b - a > .5 && b - a < 16 && (!i || a >= z[i - 1][1] - .001), `${id} Satz ${i + 1}: ${a}–${b}`)); assert.ok(fs.statSync(path.join(__dirname, `../ton/${id}.m4a`)).size > 2e4, id); }
 });

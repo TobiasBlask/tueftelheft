@@ -21,3 +21,12 @@ test('Sachaufgabe: nur mit gleichen Zahlen und bestandener Gegenprobe', async ()
 });
 test('Foto: nur bekannte Fertigkeiten, höchstens drei', async () => { mit({ lesbar: 'ja', fertigkeiten: ['rechnen.sach', 'quatsch', 'rechnen.sach', 'rechnen.runden'] }); assert.deepStrictEqual(await KI.foto('x', 5), { lesbar: true, ids: ['rechnen.sach', 'rechnen.runden'] }); });
 test('Kein Name geht an die KI', async () => { mit({ erklaerung: 'Nimm 2 Tüten mit je 3 Bonbons und zähle.' }); await KI.erklaere({ t: T, antwort: 30, titel: 'x', klasse: 5, name: 'GEHEIM' }); assert.ok(!JSON.stringify(post).includes('GEHEIM')); });
+test('Rückfrage und Erklärung gehen bei jeder Aufgabenart, auch ohne Zahl als Lösung', async () => {
+  const arten = new Map(); for (const c of COURSES) for (const l of c.lessons) for (const t of l.tasks) if (!arten.has(t.type + typeof t.answer + Array.isArray(t.answer))) arten.set(t.type + typeof t.answer + Array.isArray(t.answer), t);
+  assert.ok(arten.size > 25);
+  for (const t of arten.values()) {
+    mit({ passt: 'ja', antwort: 'Schau noch einmal genau auf das Bild und zähle in Ruhe nach.' }); assert.deepStrictEqual(await KI.rueckfrage({ t, frage: 'Wie geht das?', titel: 'x', klasse: 5 }), { text: 'Schau noch einmal genau auf das Bild und zähle in Ruhe nach.' }, t.type);
+    assert.ok(!/undefined|NaN|\[object/.test(post[0].text), `${t.type}: ${post[0].text.match(/Richtige Lösung[^\n]*/)}`);
+    mit({ erklaerung: 'Schau noch einmal genau auf das Bild und zähle in Ruhe nach.' }); assert.ok(await KI.erklaere({ t, antwort: 'x', titel: 'x', klasse: 5 }), t.type);
+  }
+});

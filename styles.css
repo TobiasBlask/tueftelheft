@@ -193,7 +193,9 @@ dl{margin:0;font-size:16px;line-height:1.35}dt{color:var(--soft);font-size:14px}
 .abz{display:flex;align-items:center;gap:14px;text-align:left;line-height:1.3}.abz small{display:block;color:var(--soft);font-size:14px}.siegel{width:66px;flex:none}.abz:not(.an) .siegel{filter:grayscale(1);opacity:.32}.abz:not(.an) b{color:var(--soft)}
 .konfetti{position:fixed;inset:0;pointer-events:none;z-index:9}
 
-.lead{max-width:60ch;margin:8px 0 24px;color:var(--soft)}.zw{font-size:21px;margin:30px 0 12px}.links{text-align:left;justify-content:flex-start;margin-top:0}.note.links{margin:0 0 12px}
+.lead{max-width:60ch;margin:8px 0 24px;color:var(--soft)}.zw{font-size:21px;margin:30px 0 12px}.links{text-align:left;justify-content:flex-start;margin-top:0}
+/* Knopfreihe im Profil: auf dem Telefon umbrechen, sonst ragt „Dieses Profil löschen“ aus der Karte */
+.acts.links{flex-wrap:wrap}.note.links{margin:0 0 12px}
 .seite>.hero{max-width:720px}.chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:12px}.chip2{display:flex;align-items:center;gap:12px;background:#fff;border:3px solid var(--ink);border-radius:16px;color:inherit;text-decoration:none;font-weight:650;line-height:1.2;overflow:hidden;font-size:16px;padding-right:10px}.chip2 .art{width:60px;height:60px;padding:9px;background:var(--tint);flex:none;border-right:3px solid var(--ink)}.chip2:hover{background:#fff7de}
 .block{padding:24px 26px;margin-top:22px}.block h2{font-size:22px;margin-bottom:16px}.block>p{max-width:62ch;margin-bottom:14px}
 .bereich{display:grid;grid-template-columns:230px minmax(0,1fr) 60px;align-items:center;gap:16px;margin-bottom:10px}.bereich .stift{max-width:460px}.bereich span{font-weight:800;text-align:right}
@@ -235,7 +237,10 @@ sup{font-size:.68em;line-height:0}
 }
 @media(max-width:600px){
 .hero{grid-template-columns:1fr}.hb{padding:16px}.hb .art{width:112px}.hb .spitz{width:60px}.ht{border-left:0;border-top:3px solid var(--ink);padding:18px 20px}.ht h2{font-size:24px}.ht .btn{width:100%;text-align:center}
-.sliders label{grid-template-columns:1fr 44px;gap:0 10px}.sliders input{grid-column:1/-1;height:34px}.pairs{gap:10px}.card{padding:8px 9px;font-size:16px;hyphens:auto}.tabw th,.tabw td{padding:9px 5px;min-width:0;font-size:15px}.tabw .num{width:58px;font-size:16px}.solids{gap:2px}.gross{flex-direction:column;width:100%}.gross button{width:100%;grid-template-columns:86px 1fr;text-align:left;justify-items:start;align-items:center;padding:12px 18px;gap:0 16px}.gross .art,.gross .ring{grid-row:1/3;width:76px!important;height:76px!important}.gross .ring b{font-size:20px}
+.sliders label{grid-template-columns:1fr 44px;gap:0 10px}.sliders input{grid-column:1/-1;height:34px}.pairs{gap:10px}.card{padding:8px 9px;font-size:16px;hyphens:auto}.tabw th,.tabw td{padding:9px 5px;min-width:0;font-size:15px}.tabw .num{width:58px;font-size:16px}
+/* Telefon: Tabellen mit vielen Spalten enger setzen, damit Kinder nicht seitlich schieben müssen; lange Wörter als Antwort untereinander */
+.tabw table:has(tr>:nth-child(5)) th,.tabw table:has(tr>:nth-child(5)) td{padding:8px 3px;font-size:14px}.tabw table:has(tr>:nth-child(5)) .num{width:46px}.tabw table:has(tr>:nth-child(6)) .num{width:38px;padding-left:0;padding-right:0}
+.options.short.lang{grid-template-columns:1fr}.solids{gap:2px}.gross{flex-direction:column;width:100%}.gross button{width:100%;grid-template-columns:86px 1fr;text-align:left;justify-items:start;align-items:center;padding:12px 18px;gap:0 16px}.gross .art,.gross .ring{grid-row:1/3;width:76px!important;height:76px!important}.gross .ring b{font-size:20px}
 .end .stars{font-size:48px}.end h1{font-size:27px}.end .bilanz>div{min-width:0;flex:1 1 90px;padding:10px 6px}.end .acts .btn{white-space:normal}.koennen div{grid-template-columns:1fr 24px}.koennen .stift{grid-row:2;grid-column:1/-1}.tree .num{width:56px}.tl{font-size:15px}
 }
 
@@ -320,7 +325,8 @@ dialog.schritte .acts{margin:0;justify-content:center}dialog.schritte.denkt{padd
 /* Clips auf der Kursseite, Elternbereich, erster Start */
 .cliplist{margin-top:34px;max-width:760px;display:grid;gap:10px}.cliplist h2{font-size:24px;margin-bottom:4px}.cliplist a{display:flex;align-items:center;gap:14px;background:#fff;border:3px solid var(--ink);border-radius:18px;padding:10px 16px;color:inherit;text-decoration:none;min-height:60px}.cliplist a:hover{background:#eef2fd}.cliplist b{flex:1;line-height:1.25}.cliplist small{font-weight:700;font-size:14px;color:var(--soft)}.cliplist .st-sicher{color:#1c7a4e}
 .play{width:36px;height:36px;border-radius:50%;background:var(--pink);border:3px solid var(--ink);flex:none;position:relative}.play:after{content:"";position:absolute;left:11px;top:7px;border:8px solid transparent;border-left:12px solid #fff;border-right:0}
-.sechs{display:grid;grid-template-columns:repeat(3,minmax(96px,150px));gap:14px;justify-content:center}.sechs button{background:var(--tint);border:3px solid var(--ink);border-radius:22px;font-size:38px;font-weight:850;min-height:104px}.sechs.wort button{font-size:20px;min-height:84px;padding:6px}.sechs button:hover{transform:translateY(-3px)}
+.sechs{display:grid;grid-template-columns:repeat(3,minmax(96px,150px));gap:14px;justify-content:center}.sechs button{background:var(--tint);border:3px solid var(--ink);border-radius:22px;font-size:38px;font-weight:850;min-height:104px}.sechs.wort button{font-size:20px;min-height:84px;padding:6px}
+@media(max-width:420px){.sechs.wort{gap:10px}.sechs.wort button{font-size:17px;padding:6px 2px}}.sechs button:hover{transform:translateY(-3px)}
 .zwei{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:8px 34px;margin-top:18px}.zwei h3{margin:6px 0 10px}.flist{list-style:none;margin:0;padding:0;display:grid;gap:12px}.flist b{display:block;line-height:1.3}.flist small{color:var(--soft);font-size:15px}
 .punkte{white-space:normal}.punkte i,.legende i{display:inline-block;width:17px;height:17px;border:2.5px solid var(--ink);border-radius:50%;margin:2px 4px 2px 0;vertical-align:-3px;background:#fff}.legende i:not(:first-child){margin-left:14px}i.f-sicher{background:var(--green)}i.f-dran{background:var(--gelb)}i.f-wackelt{background:var(--pink)}
 #kit{margin-top:16px;display:grid;gap:12px}#kit:empty{display:none}label.btn{cursor:pointer}#thema{margin-top:12px}
@@ -375,7 +381,7 @@ dialog.schritte .acts{margin:0;justify-content:center}dialog.schritte.denkt{padd
 
 /* Rückfragen zur Aufgabe */
 dialog.rf{text-align:left}dialog.rf .sch-top{margin-bottom:10px}.rf-x{width:44px;height:44px;border:0;background:none;font-size:32px;line-height:1;padding:0;border-radius:12px;color:var(--ink)}
-.rf-titel{font-size:clamp(21px,5.4vw,26px);margin:0 0 14px;outline:none}.rf-wege{display:grid;gap:10px;margin-bottom:16px}.rf-wege .btn{width:100%;justify-content:center;text-align:center}
+.rf-titel{font-size:clamp(21px,5.4vw,26px);margin:0 0 14px;outline:none}.rf-wege{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin-bottom:16px}.rf-wege .btn{width:100%;justify-content:center;text-align:center;white-space:normal;text-wrap:balance}
 .rf-frage{display:grid;gap:8px;margin-bottom:6px}.rf-frage label{font-weight:700}.rf-frage textarea{width:100%;font:inherit;font-size:18px;line-height:1.35;border:3px solid var(--ink);border-radius:16px;padding:10px 12px;resize:none;background:#fff;color:var(--ink)}.rf-frage .btn{justify-self:start}
 .rf-klein{font-size:15px;color:var(--soft);margin:6px 0 14px}.rf-hinweis{background:#fff0c2;border-radius:14px;padding:10px 14px;margin:0 0 14px;font-weight:650}.rf-du{color:var(--soft);font-weight:650;margin:0 0 10px}
 dialog.rf .sch-text{text-align:left;font-size:clamp(19px,4.8vw,23px);text-wrap:pretty}.rf-denkt{text-align:center;padding:14px 0 18px}.rf-denkt .spitz{width:84px;animation:hop .6s infinite}.rf-denkt p{font-weight:700;margin-top:12px}
