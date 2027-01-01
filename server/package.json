@@ -1,0 +1,22 @@
+{
+  "name": "tueftelheft-server",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Server für die Web-App: Anmeldung über Clerk, Abgleich des Lernstands, KI-Hilfe",
+  "main": "start.js",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node start.js",
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "@clerk/backend": "^3.41.0",
+    "@clerk/localizations": "^4.30.0",
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.4"
+  }
+}

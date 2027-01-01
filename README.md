@@ -7,7 +7,8 @@ Mathe zum Anfassen nach dem Kerncurriculum Niedersachsen, von Klasse 1 bis 10 (G
 - **Mac:** `Tüftelheft.app` öffnen. Nach Änderungen neu bauen mit `./app/bauen.sh`.
 - **iPhone und iPad:** `app/Tueftelheft.xcodeproj` in Xcode öffnen, unter „Signing & Capabilities“ das eigene Team wählen, Gerät auswählen, auf Start drücken.
 - **Browser:** `index.html` öffnen oder `python3 tests/server.py` starten.
-- **Web-App (ohne Xcode, für jedes Gerät):** `node werkzeug/webapp.js` baut den Ordner `webapp/`. Zum Ausprobieren `python3 tests/server.py webapp 8765` starten. Für echte Geräte den Ordner auf einen Webspace mit https legen. Auf dem iPhone in Safari „Teilen → Zum Home-Bildschirm“ wählen, dann startet die Seite im Vollbild wie eine App. Die App selbst läuft danach ohne Internet, dazu jeder Clip, der schon einmal lief; unter „Profil → Für Eltern → Dieses Gerät“ lassen sich alle Clips laden. Der Lernstand liegt nur im jeweiligen Browser. KI-Hilfe gibt es im Browser nicht.
+- **Web-App (ohne Xcode, für jedes Gerät):** `node werkzeug/webapp.js` baut den Ordner `webapp/`. Zum Ausprobieren `python3 tests/server.py webapp 8765` starten. Für echte Geräte den Ordner auf einen Webspace mit https legen. Auf dem iPhone in Safari „Teilen → Zum Home-Bildschirm“ wählen, dann startet die Seite im Vollbild wie eine App. Die App selbst läuft danach ohne Internet, dazu jeder Clip, der schon einmal lief; unter „Profil → Für Eltern → Dieses Gerät“ lassen sich alle Clips laden. In dieser Fassung liegt der Lernstand nur im jeweiligen Browser, und KI-Hilfe gibt es nicht.
+- **Web-App mit Familienkonto:** läuft auf einem eigenen Server mit Anmeldung, Abgleich zwischen Geräten und KI-Hilfe, siehe „Server“.
 
 ## Oberste Regel: Es muss für Kinder mit ADHS funktionieren
 
@@ -43,6 +44,7 @@ Die App rechnet selbst, die KI erklärt nur. Es gibt keinen offenen Chat. Ohne K
 
 - **Apple Intelligence (Standard):** auf dem Gerät, kostenlos, ohne Internet. Braucht iOS 26 oder macOS 26 und ein passendes Gerät.
 - **Claude (aus, bis Eltern es einschalten):** Profil → Für Eltern → KI-Hilfe. Braucht einen eigenen API-Schlüssel, er liegt nur im Schlüsselbund. Übertragen werden Aufgabe, Antwort, getippte Rückfragen des Kindes, Klasse, Lieblingsthema und Hausaufgabenfotos, nie der Name. Höchstens 60 Anfragen am Tag. Anthropic bewahrt die Daten bei diesem Modell 30 Tage auf.
+- **Claude über den Server (Web-App mit Familienkonto):** aus, bis Eltern es unter `/konto` einschalten. Der Schlüssel für OpenRouter liegt nur auf dem Server. Übertragen wird dasselbe wie oben, nie der Name.
 - **Rückfragen:** Nach jedem Tipp und jeder Erklärung steht „Frage dazu?“. Ohne KI führt das zu „Erklär es mir anders“, „Zeig mir ein Beispiel“ und zum Clip der passenden Fertigkeit, auch in Kurs-Lektionen. Mit KI kann das Kind eine eigene Frage zu genau dieser Aufgabe tippen, höchstens drei je Aufgabe. Die App rechnet jede Antwort nach, zeigt vor dem Lösen kein Ergebnis und weist Fragen ab, die nicht zur Aufgabe gehören. Einen freien Chat gibt es nicht.
 
 ## Aufbau
@@ -66,8 +68,21 @@ Die App rechnet selbst, die KI erklärt nur. Es gibt keinen offenen Chat. Ohne K
 | `js/kritzel.js`, `js/kunst.js`, `js/vorlesen.js` | Überraschungsbilder, Zeichnungen, Sprachausgabe |
 | `js/app.js`, `styles.css` | Oberfläche |
 | `app/` | Hülle für Mac und iOS |
+| `server/`, `Dockerfile`, `railway.json` | Server der Web-App mit Familienkonto |
+| `js/konto.js`, `js/abgleich.js` | Abgleich auf dem Gerät und Zusammenführen zweier Lernstände |
 
-Der Lernstand bleibt auf dem Gerät, auf dem Mac in `~/Library/Application Support/Tueftelheft/lernstand.json`.
+Der Lernstand bleibt auf dem Gerät, auf dem Mac in `~/Library/Application Support/Tueftelheft/lernstand.json`. Nur die Web-App mit Familienkonto speichert ihn zusätzlich auf dem Server.
+
+## Server
+
+Ein Elternteil meldet jedes Gerät einmal über Clerk an (`/anmelden`). Danach erkennt der Server das Gerät an einem eigenen Cookie, und die Kinder müssen sich nie anmelden. Die App lernt auch ohne Internet weiter und gleicht später ab, nie mitten in einer Aufgabe. Haben zwei Geräte gleichzeitig gelernt, zählt beides. Unter `/konto` sehen Eltern die Geräte, schalten die KI-Hilfe, laden die Daten herunter oder löschen alles; das verlangt jedes Mal eine frische Anmeldung.
+
+- **Betrieb:** Railway, Projekt `tueftelheft` mit den Diensten `web` und `Postgres`. Railway baut aus dem `Dockerfile`.
+- **Achtung beim Ausliefern:** Baut Railway ohne das `Dockerfile` (im Protokoll steht dann „Railpack“), steht die App ohne Anmeldung offen im Netz. Darum ist bei `web` die Variable `RAILWAY_DOCKERFILE_PATH=Dockerfile` gesetzt. Wegen der Größe von `ton/` scheitert `railway up` mit allen Clips.
+- **Einstellungen:** `DATABASE_URL`, `CLERK_SECRET_KEY`, `CLERK_PUBLISHABLE_KEY`, für die KI `OPENROUTER_API_KEY`. Wahlweise `KI_MODELL`, `KI_LIMIT_FAMILIE` (60 am Tag), `KI_LIMIT_GESAMT` (300 am Tag), `URSPRUNG` (die Adresse, falls es eine eigene Domain gibt).
+- **Auf dem eigenen Rechner:** in `server/` einmal `npm install`, dann `node werkzeug/webapp.js --konto` und `node --env-file=server/.env server/start.js --lokal`. Die Datenbank liegt dabei im Speicher und ist nach dem Beenden leer.
+- **Sicherungen:** Die Tabelle `staende` hält je Familie einen Stand pro Tag, 14 Tage lang. Zurückspielen geht nur von Hand.
+- **Vor der Öffnung für andere Familien:** eigene Domain und Clerk-Produktivinstanz, Impressum, Datenschutzerklärung. Bis dahin kommen neue Konten nur über eine Einladung herein.
 
 ## Clip-Stimme ändern
 
@@ -75,6 +90,6 @@ Die Stimme ist „Arthur (MPCM)“ von ElevenLabs, erzeugt über Higgsfield. `we
 
 ## Testen
 
-`node --test tests/*.test.js` prüft alle Aufgaben, Übungen und die Lernlogik. `tests/galerie.html` zeigt jede Aufgabe, dort prüfen `await pruefeAlles()` und `await pruefeFertig()` in der Konsole die Darstellung. `pruefeAlles()` braucht dafür ein Fenster in Telefonbreite (unter 600 px), sonst greifen die Telefon-Regeln der Tabellen nicht und es meldet Scheinbefunde. `tests/galerie.html#clip/linear` zeigt alle Clip-Szenen eines Kurses, `#zeig/linear` beide Erklärwege. `tests/grund.html` zeigt jede Bildart der Grundschule. `node tests/bildprobe.js [kurs …]` zeichnet ohne Browser jedes Bild und jede Übungsaufgabe einmal und meldet Abstürze.
+`node --test tests/*.test.js` prüft alle Aufgaben, Übungen und die Lernlogik, `node --test server/test/*.test.js` den Server. `tests/galerie.html` zeigt jede Aufgabe, dort prüfen `await pruefeAlles()` und `await pruefeFertig()` in der Konsole die Darstellung. `pruefeAlles()` braucht dafür ein Fenster in Telefonbreite (unter 600 px), sonst greifen die Telefon-Regeln der Tabellen nicht und es meldet Scheinbefunde. `tests/galerie.html#clip/linear` zeigt alle Clip-Szenen eines Kurses, `#zeig/linear` beide Erklärwege. `tests/grund.html` zeigt jede Bildart der Grundschule. `node tests/bildprobe.js [kurs …]` zeichnet ohne Browser jedes Bild und jede Übungsaufgabe einmal und meldet Abstürze.
 
 `tests/dauerlauf.js` spielt alle Fertigkeiten in der Browserkonsole von `index.html` durch, mit vielen falschen Antworten und Hilfe: `await import('./tests/dauerlauf.js'); await dauerlauf()`. Zieh- und Tippaufgaben im Gitter bleiben dabei offen, die prüft man von Hand.
