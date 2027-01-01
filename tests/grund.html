@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tüftelheft</title>
+<meta name="description" content="Mathe zum Anfassen für Klasse 1 bis 10, nach den Kerncurricula Niedersachsen für Grundschule und Gymnasium.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231b2559'/%3E%3Cpath d='M9 23l2-7L20 7l5 5-9 9z' fill='%23ffc933'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+<div id="app"></div>
+<noscript>Das Tüftelheft braucht JavaScript.</noscript>
+<script src="../js/logic.js"></script>
+<script src="../js/mathe.js"></script>
+<script src="../js/content.js"></script>
+<script src="../js/lehrplan.js"></script>
+<script src="../js/kurse14.js"></script>
+<script src="../js/kurse56.js"></script>
+<script src="../js/kurse78.js"></script>
+<script src="../js/kurse910.js"></script>
+<script src="../js/generatoren.js"></script>
+<script src="../js/fertig.js"></script>
+<script src="../js/fertig/f1a.js"></script>
+<script src="../js/fertig/f1b.js"></script>
+<script src="../js/fertig/f2a.js"></script>
+<script src="../js/fertig/f2b.js"></script>
+<script src="../js/fertig/f2c.js"></script>
+<script src="../js/fertig/f3a.js"></script>
+<script src="../js/fertig/f3b.js"></script>
+<script src="../js/fertig/f3c.js"></script>
+<script src="../js/fertig/f3d.js"></script>
+<script src="../js/fertig/f4a.js"></script>
+<script src="../js/fertig/f4b.js"></script>
+<script src="../js/fertig/f4c.js"></script>
+<script src="../js/fertig/f5a.js"></script>
+<script src="../js/fertig/f5b.js"></script>
+<script src="../js/fertig/f6.js"></script>
+<script src="../js/fertig/f7.js"></script>
+<script src="../js/fertig/f8.js"></script>
+<script src="../js/fertig/f9.js"></script>
+<script src="../js/fertig/f10.js"></script>
+<script src="../js/lernen.js"></script>
+<script src="../js/pics.js"></script>
+<script src="../js/widgets.js"></script>
+<script src="../js/lab.js"></script>
+<script src="../js/grund.js"></script>
+<script src="../js/kunst.js"></script>
+<script src="../js/vorlesen.js"></script>
+<script src="../js/clip.js"></script>
+<script src="pruef.js"></script>
+<script>
+// Prüfseite für die Bilder und Mitmach-Aufgaben der Grundschule (js/grund.js). grund.html#loesung zeigt die Lösungen.
+const app = document.getElementById('app'); window.fehler = [];
+app.style.cssText = 'display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:16px;padding:16px;text-align:center';
+const BILDER = [
+  { k: 'feld', rot: 7 }, { k: 'feld', rot: 8, blau: 5 }, { k: 'feld', rot: 9, weg: 3 }, { k: 'feld', rot: 14, n: 20, weg: 6 },
+  { k: 'hand', n: 7 }, { k: 'hand', n: 10, weg: 3 }, { k: 'hand', n: 3 }, { k: 'hand', n: 0 },
+  { k: 'punkte', n: 7 }, { k: 'punkte', gruppen: [5, 5, 5], rest: 2, was: 'apfel' }, { k: 'punkte', gruppen: [5, 5], rest: 7, was: 'apfel', c: 'rot' }, { k: 'punkte', n: 12, was: 'apfel', weg: 4 }, { k: 'punkte', gruppen: [4, 4, 4], was: 'stern' }, { k: 'punkte', feld: [3, 5] }, { k: 'punkte', feld: [4, 7], spaltenstrich: 5 }, { k: 'punkte', n: 9, teil: 4, was: 'fisch' }, { k: 'punkte', n: 6, was: 'herz' }, { k: 'punkte', n: 5, was: 'ball' }, { k: 'punkte', feld: [6, 8], zeilenstrich: 5, spaltenstrich: 5 },
+  { k: 'wuerfel', list: [3, 5] }, { k: 'wuerfel', list: [3, 6], c: ['rot', 'blau'] }, { k: 'wuerfel', list: [1, 2, 4, 6] },
+  { k: 'dienes', z: 3, e: 4 }, { k: 'dienes', z: 5, e: 2 }, { k: 'dienes', t: 3, h: 9, z: 9, e: 13 }, { k: 'dienes', z: 1, e: 2 }, { k: 'dienes', h: 8, z: 5, e: 2 },
+  { k: 'kaestchen', rows: ['  4 1', ' 6513', '− 278', '  235'], strich: [2], klein: [0], kleinMitte: true }, { k: 'dienes', h: 2, z: 4, e: 7 }, { k: 'dienes', t: 1, h: 3, z: 0, e: 5, lab: true }, { k: 'dienes', h: 9, z: 9, e: 9 },
+  { k: 'tafel', mark: [34, 44, 54] }, { k: 'tafel', mark: [27], mark2: [37, 26], frage: [28] }, { k: 'tafel', leer: true, mark: [55], von: 41, bis: 70 },
+  { k: 'kaestchen', rows: ['  347', '+ 285', '  11 ', '  632'], strich: [1], klein: [2] }, { k: 'kaestchen', rows: ['  523', '− 168', '  355'], strich: [1], mark: [[2, 4]] }, { k: 'kaestchen', rows: ['243 · 6', '   1458'], strich: [0] }, { k: 'kaestchen', rows: ['96 : 4 = 24', '8', '16', '16', ' 0'], strich: [1, 3] },
+  { k: 'uhr', h: 3, m: 0 }, { k: 'uhr', h: 7, m: 30, digital: true }, { k: 'uhr', list: [{ h: 8, m: 15, cap: 'los' }, { h: 9, m: 45, cap: 'da' }] },
+  { k: 'geld', list: [200, 100, 50, 20, 10, 5, 2, 1] }, { k: 'geld', list: [1000, 500, 200] }, { k: 'geld', list: [5000, 2000, 10000] },
+  { k: 'lineal', von: 0, bis: 7, max: 10 }, { k: 'lineal', von: 0, bis: 4.6, max: 6, mm: true },
+  { k: 'becher', ml: 750, max: 1000, schritt: 250 }, { k: 'becher', ml: 300, max: 500, schritt: 100, fein: true },
+  { k: 'waage', links: '1 kg', rechts: '1000 g', neig: 0 }, { k: 'waage', links: 'Apfel', rechts: 'Feder', neig: -1 }, { k: 'waage', links: '3 kg', rechts: '5 kg', neig: 1 },
+  { k: 'formen', list: [{ f: 'kreis', c: 'rot' }, { f: 'quadrat', c: 'blau' }, { f: 'dreieck', c: 'gelb' }, { f: 'rechteck', c: 'green' }] },
+  { k: 'formen', list: ['oval', 'fuenfeck', 'sechseck', 'achteck', 'raute', 'stern', 'trapez', 'parallelogramm', 'halbkreis', 'drachen', 'ldreieck', 'pfeil', 'frage'].map((f, i) => ({ f, c: ['rot', 'blau', 'gelb', 'pink', 'lila', 'orange'][i % 6], cap: f })), pro: 5 },
+  { k: 'formen', list: [{ f: 'kreis', c: 'rot' }, { f: 'quadrat', c: 'blau' }, { f: 'kreis', c: 'rot' }, { f: 'quadrat', c: 'blau' }, { f: 'frage' }], hell: true },
+  { k: 'formen', list: [{ f: 'dreieck', c: 'gelb', g: 1.5 }, { f: 'dreieck', c: 'gelb', d: 180 }, { f: 'pfeil', c: 'blau', d: 90 }] },
+  { k: 'raster', w: 6, h: 4, zellen: [[0, 0, 'rot'], [1, 0, 'rot'], [1, 1, 'blau']], achse: ['v', 3] }, { k: 'raster', w: 5, h: 5, dinge: [[0, 0, 'haus'], [4, 4, 'schatz'], [2, 2, 'baum'], [1, 3, 'A']], namen: true, weg: [[0, 0], [4, 0], [4, 4]] }, { k: 'raster', w: 6, h: 6, zellen: [[1, 1, 'gelb'], [2, 1, 'gelb'], [2, 2, 'gelb']], achse: ['h', 3], label: '6 cm' },
+  { k: 'bau', plan: [[2, 1], [1, 1]] }, { k: 'bau', plan: [[3, 2, 1], [2, 1, 0], [1, 0, 0]], c: 'blau' }, { k: 'bau', plan: [[1, 1, 1]] },
+  { k: 'sprung', von: 47, spruenge: [20, 5] }, { k: 'sprung', von: 52, spruenge: [-2, -5], frage: true }, { k: 'sprung', von: 365, spruenge: [5, 30, 600] }, { k: 'sprung', von: 0, spruenge: [15, 60, 20], punkte: ['7:45', '8:00', '9:00', '9:20'], bogen: ['15 min', '1 h', '20 min'] }, { k: 'sprung', von: 8, spruenge: [2, 3], frage: 2 }, { k: 'sprung', von: 100000, spruenge: [-1] }, { k: 'sprung', von: 2456, spruenge: [1000, -1] }, { k: 'sprung', von: 63, spruenge: [-20, 1], frage: true },
+  { k: 'strahl', von: 200000, bis: 300000, teile: 10, zeige: [0, 5, 10], marken: [[7, '?']] }, { k: 'strahl', von: 0, bis: 1000000, teile: 4, zeige: [0, 2, 4], marken: [[1, '250 000'], [3, '750 000']] }, { k: 'strahl', von: 300, bis: 400, teile: 10, zeige: [0, 5, 10], marken: [[1, '310'], [7.5, '?']] }, { k: 'strahl', von: 0, bis: 1000, teile: 10, zeige: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10] }, { k: 'strahl', von: 999990, bis: 1000000, teile: 10, zeige: [0, 10], marken: [[9, '999 999']] },
+];
+const AUFGABEN = [
+  { type: 'lege', q: 'Lege 7 Plättchen.', n: 10, answer: 7 }, { type: 'lege', q: '8 + 5: Lege dazu.', n: 20, start: 8, answer: 13 }, { type: 'lege', q: '9 − 3: Nimm weg.', n: 10, start: 9, answer: 6 },
+  { type: 'uhr', q: 'Stelle halb 8.', h: 7, m: 30, schritt: 30 }, { type: 'uhr', q: 'Stelle 3 Uhr.', h: 3, m: 0, schritt: 60 }, { type: 'uhr', q: 'Stelle 10:25 Uhr.', h: 10, m: 25, schritt: 5, start: [10, 0] }, { type: 'uhr', q: 'Stelle 8:47 Uhr.', h: 8, m: 47, schritt: 1, start: [8, 0] },
+  { type: 'zahle', q: 'Bezahle 85 Cent.', betrag: 85, muenzen: [50, 20, 10, 5] }, { type: 'zahle', q: 'Bezahle 3,70 € mit 4 Stücken.', betrag: 370, muenzen: [200, 100, 50, 20, 10], anzahl: 4 }, { type: 'zahle', q: 'Bezahle 35 €.', betrag: 3500, muenzen: [2000, 1000, 500, 200, 100] },
+  { type: 'male', q: 'Spiegle die Figur.', w: 6, h: 4, zellen: [[2, 0, 'rot'], [2, 1, 'rot'], [1, 1, 'rot']], achse: ['v', 3], answer: [[3, 0], [3, 1], [4, 1]] }, { type: 'male', q: 'Male 6 Kästchen an.', w: 4, h: 3, anzahl: 6 }, { type: 'male', q: 'Male B2 an.', w: 4, h: 4, namen: true, answer: [[1, 1]] },
+];
+const kasten = (titel, h) => { const s = document.createElement('section'); s.style.cssText = 'background:#f8faff;border:2px solid #ccd;padding:12px;min-width:0'; s.innerHTML = `<small>${titel}</small>${h || ''}<div></div>`; app.append(s); return s.lastChild; };
+for (const p of BILDER) { try { Widgets.picture(p, kasten(JSON.stringify(p).slice(0, 90))); } catch (e) { fehler.push(p.k + ': ' + e.message); } }
+for (const t of AUFGABEN) { try { const w = Widgets.make(t, kasten(t.type, `<h3>${Widgets.fmt(t.q)}</h3>`)); if (location.hash === '#loesung') w.reveal(); } catch (e) { fehler.push(t.type + ': ' + e.message); } }
+</script>
+</body>
+</html>

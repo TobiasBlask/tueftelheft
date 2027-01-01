@@ -1,0 +1,20 @@
+// Zeichnet ohne Browser jedes Bild der genannten Kurse einmal und meldet Abstürze und kaputte Werte.
+// Aufruf: node tests/bildprobe.js zahlen20 plus20      (ohne Namen: alle Kurse)
+const fs = require('node:fs'), path = require('node:path');
+const viele = () => new Proxy([], { get: (a, k) => typeof k === 'string' && /^\d+$/.test(k) ? el() : k === 'length' ? 0 : a[k] });
+const el = () => { const e = { innerHTML: '', textContent: '', style: { setProperty() {}, cssText: '' }, dataset: {}, className: '', children: [], classList: { add() {}, remove() {}, toggle() {}, contains: () => false }, append(...k) { e.children.push(...k); }, prepend() {}, remove() {}, insertAdjacentHTML(_, h) { e.innerHTML += h; }, addEventListener() {}, removeEventListener() {}, setAttribute() {}, getAttribute: () => null, querySelector: () => el(), querySelectorAll: () => viele(), closest: () => null, focus() {}, getBoundingClientRect: () => ({ left: 0, top: 0, width: 300, height: 300 }), get firstChild() { return e.children[0] || null; }, get firstElementChild() { return e.children[0] || el(); }, get lastElementChild() { return e.children.at(-1) || el(); }, get lastChild() { return e.children.at(-1) || null; } }; return e; };
+globalThis.document = { createElement: el, createElementNS: el, getElementById: el, querySelector: el, querySelectorAll: () => [], addEventListener() {}, body: el(), documentElement: el() };
+globalThis.window = globalThis; globalThis.addEventListener = () => {}; globalThis.matchMedia = () => ({ matches: false, addEventListener() {} }); globalThis.requestAnimationFrame = () => 0; globalThis.localStorage = { getItem: () => null, setItem() {} };
+for (const f of ['logic', 'mathe', 'content', 'lehrplan', 'kurse14', 'kurse56', 'kurse78', 'kurse910', 'generatoren', 'fertig']) require(`../js/${f}.js`);
+const dir = path.join(__dirname, '../js/fertig'); for (const f of fs.readdirSync(dir).sort()) if (f.endsWith('.js')) require(path.join(dir, f));
+for (const f of ['pics', 'widgets', 'lab', 'grund']) require(`../js/${f}.js`);
+const nur = process.argv.slice(2), saat = n => { let a = n; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; };
+let n = 0; const fehler = [], OHNE = ['punkte', 'ort', 'gerade']; // diese drei brauchen einen echten Browser
+const alles = e => e.innerHTML + e.children.map(alles).join('');
+const probe = (wo, tu) => { n++; try { const e = el(), w = tu(e), h = alles(e); if (/NaN|undefined|Infinity|\[object/.test(h)) throw new Error('kaputter Wert im Bild: ' + h.match(/.{0,60}(NaN|undefined|Infinity|\[object).{0,30}/)[0]); if (w && w.reveal) { w.check(); w.reveal(); const c = w.check(); if (c && c.ok === false) throw new Error('Lösung zeigen führt nicht zur richtigen Antwort'); } } catch (x) { fehler.push(`${wo}: ${x.message}`); } };
+const bild = (wo, p) => { if (p) probe(wo + ' Bild ' + JSON.stringify(p).slice(0, 110), e => { Widgets.picture(p, e); if (!e.innerHTML && !e.children.length) throw new Error('Bild bleibt leer'); }); };
+for (const c of COURSES) if (!c.platzhalter && (!nur.length || nur.includes(c.id))) c.lessons.forEach((l, li) => l.tasks.forEach((t, ti) => { const wo = `${c.id}/${li + 1}/${ti + 1}`; bild(wo, t.pic); if (!OHNE.includes(t.type)) probe(`${wo} Aufgabe ${t.type}`, e => Widgets.make({ ...t, pic: t.pic || (globalThis.PICS || {})[wo] }, e)); }));
+for (const id of FERTIGE) { const f = FERTIG[id]; if (!f.gen || (nur.length && !nur.includes(f.kurs))) continue;
+  for (const [w, l] of [['clip', f.clip], ['zeig', f.zeig], ['anders', f.anders]]) l.forEach(([, p], i) => bild(`${id} ${w} ${i + 1}`, p));
+  f.gen.forEach((g, gi) => { for (let k = 0; k < 30; k++) { const t = g(1 + k % 3, saat(77 * gi + k)), wo = `${id} Generator ${gi} Stufe ${1 + k % 3}`; bild(wo, t.pic); if (!OHNE.includes(t.type)) probe(`${wo} Aufgabe ${t.type}`, e => Widgets.make(t, e)); } }); }
+console.log(`${n} Bilder und Aufgaben gezeichnet, ${fehler.length} Fehler`); for (const f of [...new Set(fehler)].slice(0, 400)) console.log('  ' + f); process.exit(fehler.length ? 1 : 0);

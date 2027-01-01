@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tüftelheft</title>
+<meta name="description" content="Mathe zum Anfassen für Klasse 1 bis 10, nach den Kerncurricula Niedersachsen für Grundschule und Gymnasium.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231b2559'/%3E%3Cpath d='M9 23l2-7L20 7l5 5-9 9z' fill='%23ffc933'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+<div id="app"></div>
+<noscript>Das Tüftelheft braucht JavaScript.</noscript>
+<script src="../js/logic.js"></script>
+<script src="../js/mathe.js"></script>
+<script src="../js/content.js"></script>
+<script src="../js/lehrplan.js"></script>
+<script src="../js/kurse14.js"></script>
+<script src="../js/kurse56.js"></script>
+<script src="../js/kurse78.js"></script>
+<script src="../js/kurse910.js"></script>
+<script src="../js/generatoren.js"></script>
+<script src="../js/fertig.js"></script>
+<script src="../js/fertig/f1a.js"></script>
+<script src="../js/fertig/f1b.js"></script>
+<script src="../js/fertig/f2a.js"></script>
+<script src="../js/fertig/f2b.js"></script>
+<script src="../js/fertig/f2c.js"></script>
+<script src="../js/fertig/f3a.js"></script>
+<script src="../js/fertig/f3b.js"></script>
+<script src="../js/fertig/f3c.js"></script>
+<script src="../js/fertig/f3d.js"></script>
+<script src="../js/fertig/f4a.js"></script>
+<script src="../js/fertig/f4b.js"></script>
+<script src="../js/fertig/f4c.js"></script>
+<script src="../js/fertig/f5a.js"></script>
+<script src="../js/fertig/f5b.js"></script>
+<script src="../js/fertig/f6.js"></script>
+<script src="../js/fertig/f7.js"></script>
+<script src="../js/fertig/f8.js"></script>
+<script src="../js/fertig/f9.js"></script>
+<script src="../js/fertig/f10.js"></script>
+<script src="../js/lernen.js"></script>
+<script src="../js/pics.js"></script>
+<script src="../js/widgets.js"></script>
+<script src="../js/lab.js"></script>
+<script src="../js/grund.js"></script>
+<script src="../js/kunst.js"></script>
+<script src="../js/vorlesen.js"></script>
+<script src="../js/clip.js"></script>
+<script src="pruef.js"></script>
+<script>
+// Prüfseite: zeigt alle Aufgaben eines Kurses untereinander. Aufruf: galerie.html#linear oder galerie.html#linear/loesung
+const app = document.getElementById('app'); window.fehler = [];
+app.style.cssText = 'display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,430px),1fr));gap:20px;padding:20px;text-align:center';
+// galerie.html#clip/rechnen zeigt alle Clip-Szenen eines Kurses, eine Zeile je Fertigkeit. #zeig/rechnen zeigt beide Erklärwege.
+function reihen(art, kurs) {
+  app.innerHTML = ''; app.style.cssText = 'display:grid;gap:14px;padding:10px'; const stil = document.createElement('style'); stil.textContent = '.sz{width:200px;height:330px;flex:none;background:#fff0c2;border:2px solid #1b2559;border-radius:12px;overflow:hidden;position:relative}.sz>div{container-type:size;width:375px;height:619px;transform:scale(.533);transform-origin:0 0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:26px;padding:14px 20px;text-align:center}.sz *{animation:none!important}.zl{display:flex;gap:8px;flex-wrap:wrap}'; app.append(stil);
+  for (const id of FERTIGE.filter(id => FERTIG[id].kurs === kurs && FERTIG[id].gen)) { const f = FERTIG[id], z = document.createElement('section'); z.innerHTML = `<b>${id}</b> · ${f.titel} · <i>${f.merk}</i><div class="zl"></div>`; app.append(z);
+    for (const [t, p, x] of art === 'clip' ? f.clip : [...f.zeig, ...f.anders]) { const s = document.createElement('div'); s.className = 'sz'; s.innerHTML = `<div><div class="cl-bild"><div></div></div><p class="cl-text">${Clip.worte(t)}</p>${x?.frage ? `<div class="cl-frage">${x.frage.map((q, i) => `<button class="${i === x.ok ? 'gut' : ''}">${Widgets.fmt(q)}</button>`).join('')}</div>` : ''}</div>`; z.lastChild.append(s); if (p) { Widgets.picture(p, s.querySelector('.cl-bild div')); if (p.k === 'dial' && p.bis !== undefined) { const r = s.querySelector('input'); r.value = p.bis; r.dispatchEvent(new Event('input')); } } } }
+}
+function zeige() {
+  const [art, kurs] = location.hash.slice(1).split('/'); if (art === 'clip' || art === 'zeig') return reihen(art, kurs);
+  const [k, loesung] = location.hash.slice(1).split('/'), c = COURSES.find(c => c.id === k) || COURSES[0]; app.innerHTML = '';
+  c.lessons.forEach((l, li) => l.tasks.forEach((t, ti) => { const s = document.createElement('section'); s.style.cssText = 'background:#f8faff;border:2px solid #ccd;padding:14px;min-width:0'; const id = `${c.id}/${li + 1}/${ti + 1}`; s.innerHTML = `<small>${id} ${t.type}</small><h3>${Widgets.fmt(t.q)}</h3><div></div>`; app.append(s); try { const w = Widgets.make({ ...t, pic: t.pic || PICS[id] }, s.lastChild); if (loesung) w.reveal(); } catch (e) { fehler.push(id + ': ' + e.message); s.append(e.message); } }));
+}
+addEventListener('hashchange', zeige); zeige();
+</script>
+</body>
+</html>

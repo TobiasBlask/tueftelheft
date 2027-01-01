@@ -1,0 +1,71 @@
+// Zeichnungen: Spitz, Kursbilder, Symbole, Ringe, Konfetti
+(() => {
+  const spitz = (mood = 'ok') => `<svg class="spitz ${mood}" viewBox="0 0 80 110" aria-hidden="true"><path d="M18 34L40 4l22 30z" fill="#ffe3b8" stroke="#1b2559" stroke-width="3.5" stroke-linejoin="round"/><path d="M33 13.500L40 4l7 9.500z" fill="#1b2559"/><path d="M18 34h44v56H18z" fill="#ffc933" stroke="#1b2559" stroke-width="3.500"/><path d="M18 90h44v7a9 9 0 0 1-9 9H27a9 9 0 0 1-9-9z" fill="#f0588c" stroke="#1b2559" stroke-width="3.500"/><g class="augen"><circle cx="31" cy="54" r="${mood === 'happy' ? 5 : 4}" fill="#1b2559"/><circle cx="49" cy="54" r="${mood === 'happy' ? 5 : 4}" fill="#1b2559"/></g>${mood === 'happy' ? '<path d="M29 66q11 15 22 0z" fill="#1b2559"/>' : mood === 'think' ? '<path d="M34 71h12" stroke="#1b2559" stroke-width="3.500" stroke-linecap="round"/>' : '<path d="M31 67q9 7 18 0" fill="none" stroke="#1b2559" stroke-width="3.500" stroke-linecap="round"/>'}</svg>`;
+  const starRow = n => `<span class="stars" role="img" aria-label="${n} von 3 Sternen">${[1, 2, 3].map(i => `<i class="${i <= n ? 'on' : ''}">★</i>`).join('')}</span>`;
+  const T = (x, y, t, s = 30, f = '#1b2559') => `<text x="${x}" y="${y}" fill="${f}" stroke="none" style="font-size:${s}px">${t}</text>`;
+
+  const ART = {
+    brueche: '<rect x="12" y="24" width="96" height="30" rx="6" fill="#fff"/><path d="M12 30a6 6 0 0 1 6-6h58v30H18a6 6 0 0 1-6-6z" fill="#f0588c"/><path d="M44 24v30M76 24v30"/><rect x="12" y="24" width="96" height="30" rx="6" fill="none"/><rect x="12" y="66" width="96" height="30" rx="6" fill="#fff"/><path d="M12 72a6 6 0 0 1 6-6h42v30H18a6 6 0 0 1-6-6z" fill="#ffc933"/><path d="M60 66v30"/><rect x="12" y="66" width="96" height="30" rx="6" fill="none"/>',
+    roboter: '<path d="M60 26V12"/><circle cx="60" cy="11" r="6" fill="#f0588c"/><rect x="24" y="26" width="72" height="52" rx="14" fill="#2f7de1"/><circle cx="46" cy="50" r="9" fill="#fff"/><circle cx="74" cy="50" r="9" fill="#fff"/><circle cx="46" cy="50" r="2.500"/><circle cx="74" cy="50" r="2.500"/><path d="M48 67h24"/><path d="M38 78v26h44V78" fill="#ffc933"/>',
+    flaeche: '<path d="M14 18h92v84H14z" fill="#fff"/><path d="M14 46h64v56H14z" fill="#2fae74"/><path d="M46 18v84M78 18v84M14 46h92M14 74h92"/>',
+    zufall: '<circle cx="60" cy="60" r="46" fill="#ffc933"/><path d="M60 60V14a46 46 0 0 1 40 69z" fill="#2f7de1"/><path d="M60 60l40 23a46 46 0 0 1-80 0z" fill="#f0588c"/><circle cx="60" cy="60" r="8" fill="#fff"/>',
+    dezimal: '<path d="M16 16h88v88H16z" fill="#fff"/><path d="M16 16h44v88H16z" fill="#2f7de1"/><path d="M60 16h22v44H60z" fill="#ffc933"/><path d="M38 16v88M60 16v88M82 16v88M16 38h88M16 60h88M16 82h88"/>',
+    symmetrie: '<path d="M52 24L14 40l10 22-10 32 38-16zM68 24l38 16-10 22 10 32-38-16z" fill="#f0588c"/><path d="M68 24l38 16-10 22 10 32-38-16z" fill="#2f7de1"/><path d="M60 8v100" stroke-dasharray="9 9"/>',
+    winkel: '<path d="M22 92h40A40 40 0 0 0 46 60z" fill="#f0588c"/><path d="M22 92h84M22 92L84 18"/><circle cx="84" cy="18" r="8" fill="#ffc933"/>',
+    negativ: '<rect x="46" y="8" width="28" height="78" rx="14" fill="#fff"/><path d="M60 58v26" stroke-width="12" stroke="#2f7de1"/><circle cx="60" cy="92" r="17" fill="#2f7de1"/><path d="M84 20h12M84 38h20M84 56h12M22 38h12"/>',
+    teiler: '<rect x="14" y="14" width="42" height="42" rx="8" fill="#ffc933"/><rect x="64" y="14" width="42" height="42" rx="8" fill="#f0588c"/><rect x="14" y="64" width="42" height="42" rx="8" fill="#fff"/><rect x="64" y="64" width="42" height="42" rx="8" fill="#ffc933"/><path d="M30 28l6-4v22M78 26q14-6 14 5 0 6-14 14h15M29 76h13q-10 8-3 9 6 7-11 9M94 76H81v8q14-2 12 6-3 6-13 3" stroke-width="3.500"/>',
+    daten: '<path d="M14 102h92"/><rect x="22" y="62" width="20" height="40" fill="#ffc933"/><rect x="50" y="22" width="20" height="80" fill="#2f7de1"/><rect x="78" y="44" width="20" height="58" fill="#f0588c"/><path d="M12 56h96" stroke-dasharray="2 9"/>',
+    gleichungen: '<path d="M60 34v68M38 104h44M16 40h88"/><path d="M8 70h44a22 16 0 0 1-44 0zM68 70h44a22 16 0 0 1-44 0z" fill="#ffc933"/><path d="M18 44h24v26H18z" fill="#2f7de1"/><circle cx="82" cy="60" r="9" fill="#f0588c"/><circle cx="100" cy="60" r="9" fill="#f0588c"/>',
+    logik: '<path d="M8 40h26M8 80h26M82 60h8"/><path d="M34 26h18a34 34 0 0 1 0 68H34z" fill="#f0588c"/><circle cx="101" cy="60" r="12" fill="#ffc933"/>',
+    rechnen: `<rect x="10" y="22" width="100" height="72" rx="10" fill="#fff"/><path d="M10 32a10 10 0 0 1 10-10h50v72H20a10 10 0 0 1-10-10z" fill="#f0588c"/><path d="M70 14v88" stroke-dasharray="8 8"/>${T(40, 69, '70', 32, '#fff')}${T(90, 67, '28', 22)}`,
+    koerper: '<path d="M22 40L60 20l38 20v44L60 104 22 84z" fill="#2f7de1"/><path d="M22 40L60 20l38 20-38 20z" fill="#cfe3ff"/><path d="M60 60v44L22 84V40z" fill="#ffc933"/><path d="M22 40l38 20 38-20M60 60v44M22 62l38 20 38-20M41 50v44M79 50v44M41 30l38 20M79 30L41 50"/>',
+    bruchrechnen: '<path d="M14 20h92v76H14z" fill="#fff"/><path d="M14 20h92v50H14z" fill="#2f7de1"/><path d="M14 20h69v76H14z" fill="#ffc933" /><path d="M14 20h69v50H14z" fill="#2fae74"/><path d="M37 20v76M60 20v76M83 20v76M14 45h92M14 70h92"/>',
+    umfrage: '<rect x="22" y="16" width="76" height="90" rx="8" fill="#fff"/><path d="M44 10h32v14H44z" fill="#f0588c"/><path d="M36 38v18M46 38v18M56 38v18M66 38v18M31 52l42-10M36 68v18M46 68v18M56 68v18"/>',
+    proportional: '<path d="M18 10v88h92" fill="none"/><path d="M18 98L104 22" stroke="#2f7de1" stroke-width="7"/><path d="M46 98V73H18M75 98V48H18" stroke-dasharray="5 6"/><circle cx="46" cy="73" r="8" fill="#ffc933"/><circle cx="75" cy="48" r="8" fill="#ffc933"/>',
+    prozent: `<rect x="10" y="34" width="100" height="48" rx="10" fill="#fff"/><path d="M10 44a10 10 0 0 1 10-10h55v48H20a10 10 0 0 1-10-10z" fill="#ffc933"/><rect x="10" y="34" width="100" height="48" rx="10" fill="none"/>${T(43, 69, '75', 30)}${T(94, 67, '%', 22)}`,
+    vielecke: '<path d="M10 88h70l28-56H38z" fill="#2fae74"/><path d="M10 88h28V32z" fill="#ffc933"/><path d="M38 32v56"/><path d="M10 88h70l28-56H38z" fill="none"/>',
+    terme: `<path d="M16 20h56v50H16z" fill="#f0588c"/><path d="M72 20h32v50H72zM16 70h56v30H16z" fill="#ffc933"/><path d="M72 70h32v30H72z" fill="#fff"/>${T(44, 55, 'a²', 28, '#fff')}${T(88, 94, 'b²', 20)}`,
+    dreiecke: '<circle cx="60" cy="62" r="46" fill="#fff"/><path d="M14 62h92L82 21z" fill="#f0588c"/><path d="M72 28l6 9 9-7" stroke-width="3"/><circle cx="60" cy="62" r="4" fill="#1b2559"/>',
+    baum: '<path d="M16 60L56 32M16 60l40 28M56 32l42-16M56 32l42 14M56 88l42-14M56 88l42 16"/><circle cx="16" cy="60" r="8" fill="#fff"/><circle cx="56" cy="32" r="11" fill="#f0588c"/><circle cx="56" cy="88" r="11" fill="#2f7de1"/><circle cx="100" cy="15" r="9" fill="#f0588c"/><circle cx="100" cy="46" r="9" fill="#2f7de1"/><circle cx="100" cy="74" r="9" fill="#f0588c"/><circle cx="100" cy="104" r="9" fill="#2f7de1"/>',
+    linear: '<path d="M60 8v100M8 74h104"/><path d="M14 104L104 14" stroke="#f0588c" stroke-width="7"/><path d="M60 58h30V28" stroke-dasharray="5 6"/><circle cx="60" cy="58" r="8" fill="#ffc933"/><circle cx="90" cy="28" r="8" fill="#ffc933"/>',
+    lgs: '<path d="M10 22l100 66" stroke="#2f7de1" stroke-width="7"/><path d="M10 96L110 30" stroke="#f0588c" stroke-width="7"/><circle cx="62" cy="60" r="13" fill="#ffc933"/>',
+    vierfeld: `<rect x="14" y="14" width="92" height="92" rx="10" fill="#fff"/><path d="M14 24a10 10 0 0 1 10-10h36v46H14z" fill="#f0588c"/><path d="M60 60h46v36a10 10 0 0 1-10 10H60z" fill="#2f7de1"/><path d="M60 14v92M14 60h92"/><path d="M28 36l7 8 13-15M74 84h18"/><rect x="14" y="14" width="92" height="92" rx="10" fill="none"/>`,
+    pythagoras: '<path d="M46 56h30v30H46z" fill="#fff"/><path d="M46 86h30v24H46z" fill="#ffc933"/><path d="M12 52h34v34H12z" fill="#f0588c"/><path d="M46 52l30 34 34-30L80 22z" fill="#2f7de1"/><path d="M46 52v34h30z" fill="#fff"/>',
+    aehnlich: '<path d="M10 98h100V28z" fill="#cfe3ff"/><path d="M10 98h42V68z" fill="#ffc933"/><path d="M10 98L110 28" stroke-dasharray="7 7"/><path d="M52 98V68" stroke="#f0588c" stroke-width="7"/><path d="M110 98V28" stroke="#2fae74" stroke-width="7"/>',
+    trigo: `<path d="M14 98h86V26z" fill="#fff"/><path d="M14 98h32A32 32 0 0 0 39 77z" fill="#ffc933"/><path d="M14 98h86" stroke="#2f7de1" stroke-width="7"/><path d="M100 98V26" stroke="#f0588c" stroke-width="7"/><path d="M14 98L100 26"/>`,
+    parabel: '<path d="M60 8v100M8 86h104"/><path d="M20 16Q60 160 100 16" stroke="#f0588c" stroke-width="7"/><circle cx="60" cy="88" r="9" fill="#ffc933"/>',
+    quadgl: '<path d="M8 64h104"/><path d="M18 14Q60 172 102 14" stroke="#2f7de1" stroke-width="7"/><circle cx="35" cy="64" r="10" fill="#ffc933"/><circle cx="85" cy="64" r="10" fill="#ffc933"/>',
+    kreis: `<circle cx="60" cy="60" r="46" fill="#ffc933"/><path d="M60 60h46A46 46 0 0 0 60 14z" fill="#fff"/><path d="M60 60h46M60 60V14"/>${T(46, 84, 'π', 36)}`,
+    koerper2: '<path d="M12 40v50a24 9 0 0 0 48 0V40" fill="#2f7de1"/><ellipse cx="36" cy="40" rx="24" ry="9" fill="#cfe3ff"/><path d="M62 92L86 22l24 70a24 9 0 0 1-48 0z" fill="#f0588c"/>',
+    exponential: '<path d="M10 104h100"/><rect x="16" y="94" width="14" height="10" fill="#ffc933"/><rect x="36" y="86" width="14" height="18" fill="#ffc933"/><rect x="56" y="70" width="14" height="34" fill="#ffc933"/><rect x="76" y="46" width="14" height="58" fill="#f0588c"/><rect x="96" y="10" width="14" height="94" fill="#f0588c"/>',
+    potenzen: `<rect x="14" y="32" width="64" height="72" rx="10" fill="#2f7de1"/><rect x="68" y="12" width="40" height="42" rx="8" fill="#ffc933"/>${T(46, 84, '2', 46, '#fff')}${T(88, 43, 'n', 28)}`,
+    sinus: '<path d="M8 60h104"/><path d="M8 60C24 6 36 6 60 60s36 54 52 0" stroke="#2fae74" stroke-width="7"/><circle cx="34" cy="21" r="9" fill="#ffc933"/><circle cx="86" cy="99" r="9" fill="#f0588c"/>',
+    grenzen: '<path d="M10 14h92v92H10z" fill="#fff"/><path d="M10 14h46v92H10z" fill="#2f7de1"/><path d="M56 14h46v46H56z" fill="#ffc933"/><path d="M56 60h23v46H56z" fill="#f0588c"/><path d="M79 60h23v23H79z" fill="#2fae74"/><path d="M79 83h12v23H79z" fill="#2f7de1"/><path d="M10 14h92v92H10z" fill="none"/>'
+  };
+  const art = id => `<svg class="art" viewBox="0 0 120 116" aria-hidden="true" fill="none" stroke="#1b2559" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">${ART[id]}</svg>`;
+  const ICON = {
+    start: '<path d="M4 15L16 4l12 11v13H4z"/><path d="M13 28v-8h6v8"/>',
+    pause: '<path d="M6 11h17v9a7 7 0 0 1-7 7h-3a7 7 0 0 1-7-7z"/><path d="M23 13h2a3 3 0 0 1 0 7h-2M11 3v4M17 3v4"/>',
+    lernen: '<path d="M4 6c5-2 9-1 12 2 3-3 7-4 12-2v19c-5-2-9-1-12 2-3-3-7-4-12-2z"/><path d="M16 8v19"/>',
+    kopf: '<path d="M17 3L7 18h8l-1 11 11-16h-8z"/>',
+    fortschritt: '<path d="M5 28V17h6v11zM13 28V9h6v19zM21 28V4h6v24z"/>',
+    profil: '<circle cx="16" cy="11" r="7"/><path d="M4 29c1-7 6-10 12-10s11 3 12 10"/>',
+    ton: '<path d="M5 12v8h6l8 7V5l-8 7z"/><path d="M23 11q4 5 0 10"/>',
+    schloss: '<rect x="6" y="14" width="20" height="14" rx="3"/><path d="M10 14v-4a6 6 0 0 1 12 0v4"/>'
+  };
+  const icon = k => `<svg class="ic" viewBox="0 0 32 32" aria-hidden="true">${ICON[k]}</svg>`;
+  // Fortschrittsring
+  const ring = (v, inner, size = 112) => { const u = 2 * Math.PI * 44; return `<div class="ring" style="width:${size}px;height:${size}px"><svg viewBox="0 0 104 104" aria-hidden="true"><circle cx="52" cy="52" r="44" fill="#fff" stroke="#1b2559" stroke-width="16"/><circle cx="52" cy="52" r="44" fill="none" stroke="#fff" stroke-width="10"/><circle class="arc" cx="52" cy="52" r="44" fill="none" stroke="${v >= 1 ? '#2fae74' : '#ffc933'}" stroke-width="10" stroke-dasharray="${Math.min(1, v) * u} ${u}" transform="rotate(-90 52 52)"/></svg><div>${inner}</div></div>`; };
+  // Strichliste
+  const striche = n => { const g = Math.ceil(Math.min(n, 30) / 5); return n ? `<span class="striche" aria-hidden="true">${Array.from({ length: g }, (_, i) => { const k = Math.min(5, n - i * 5); return `<svg viewBox="0 0 44 34"><path d="${[0, 1, 2, 3].filter(j => j < k).map(j => `M${7 + j * 9} 4V30`).join('')}${k >= 5 ? 'M2 27L40 7' : ''}" stroke="#1b2559" stroke-width="4" stroke-linecap="round" fill="none"/></svg>`; }).join('')}</span>` : ''; };
+  // Ein Bleistift, so lang wie der Fortschritt
+  const stift = (v, c) => { const w = 34 + 256 * Math.max(0, Math.min(1, v)); return `<svg class="stift" viewBox="0 0 340 40" aria-hidden="true"><path d="M2 20H338" stroke="#dbe3f6" stroke-width="3" stroke-dasharray="2 9" stroke-linecap="round"/><g stroke="#1b2559" stroke-width="3" stroke-linejoin="round"><path d="M2 8a5 5 0 0 1 5-5h13v34H7a5 5 0 0 1-5-5z" fill="#f0588c"/><path d="M20 3H${w}V37H20z" fill="${c}"/><path d="M${w} 3l34 17-34 17z" fill="#ffe3b8"/><path d="M${w + 23} 14.500l11 5.500-11 5.500z" fill="#1b2559"/></g></svg>`; };
+
+  function konfetti() { // kurz und nur auf der Abschlussseite, damit es nicht ablenkt
+    if (matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+    const c = document.createElement('canvas'), x = c.getContext('2d'), W = c.width = innerWidth, H = c.height = innerHeight; c.className = 'konfetti'; c.setAttribute('aria-hidden', 'true'); document.body.append(c);
+    const p = Array.from({ length: 60 }, (_, i) => ({ x: W / 2 + (Math.random() - .5) * 160, y: H * .38, vx: (Math.random() - .5) * 15, vy: -6 - Math.random() * 11, a: Math.random() * 6, w: .1 + Math.random() * .2, c: ['#ffc933', '#f0588c', '#2f7de1', '#2fae74'][i % 4], s: 7 + Math.random() * 8, k: i % 3 }));
+    let t = 0; const step = () => { x.clearRect(0, 0, W, H); for (const q of p) { q.vy += .36; q.vx *= .985; q.x += q.vx; q.y += q.vy; q.a += q.w; x.save(); x.translate(q.x, q.y); x.rotate(q.a); x.fillStyle = q.c; x.strokeStyle = '#1b2559'; x.lineWidth = 1.5; x.beginPath(); q.k === 0 ? x.arc(0, 0, q.s / 2, 0, 7) : q.k === 1 ? x.rect(-q.s / 2, -q.s / 3, q.s, q.s / 1.5) : (x.moveTo(0, -q.s / 2), x.lineTo(q.s / 2, q.s / 2), x.lineTo(-q.s / 2, q.s / 2), x.closePath()); x.fill(); x.stroke(); x.restore(); } if (++t < 80 && c.isConnected) requestAnimationFrame(step); else c.remove(); }; step();
+  }
+  globalThis.Kunst = { spitz, starRow, art, ART, icon, ring, striche, stift, konfetti };
+})();

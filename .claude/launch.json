@@ -1,0 +1,6 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "lernapp", "runtimeExecutable": "python3", "runtimeArgs": ["tests/server.py"], "port": 4173 }
+  ]
+}

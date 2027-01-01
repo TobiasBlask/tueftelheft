@@ -1,0 +1,19 @@
+<!doctype html><meta charset="utf-8"><title>Clip-Bogen</title><base href="../">
+<!-- Alle Szenen von Clips als Bildbogen: werkzeug/bogen.html?ids=quadgl.formel,quadgl.wurzel (Endstand der Regler, ohne Bewegung). &teil=zeig|anders zeigt die Erklärwege. -->
+<link rel="stylesheet" href="styles.css"><style>*{animation:none!important;transition:none!important}html,body{height:auto!important;overflow:visible!important;background:#fff!important;margin:0}
+.zeile{display:flex;gap:6px;padding:4px 8px}.kopf{all:unset;display:block;font:700 15px system-ui;padding:8px 8px 0;color:#1b2559}.hu{width:215px;height:430px;overflow:hidden;border:1px solid #889;border-radius:12px}.hu>.clip{position:relative;inset:auto;margin:0;border:0;border-radius:0;width:390px;height:782px;max-width:none;transform:scale(.55);transform-origin:0 0}.hu .cl-top{height:70px;font:700 20px system-ui;padding:18px 0 0 18px;position:static}.hu .cl-frage button.gut{box-shadow:0 0 0 5px #2fae74}</style><body>
+<script>
+(async () => {
+  const h = await (await fetch('index.html')).text(); for (const [, s] of h.matchAll(/src="(js\/[^"]+)"/g)) if (!/app\.js/.test(s)) await new Promise((r, x) => { const e = document.createElement('script'); e.src = s; e.onload = r; e.onerror = x; document.body.append(e); });
+  const q = new URLSearchParams(location.search), teil = q.get('teil') || 'clip', ids = q.get('ids').split(',');
+  for (const id of ids) {
+    const F = FERTIG[id], S = F[teil]; document.body.insertAdjacentHTML('beforeend', `<div class="kopf">${id} – ${F.titel}</div>`); const z = document.createElement('div'); z.className = 'zeile'; document.body.append(z);
+    S.forEach(([t, p, x], i) => {
+      const d = document.createElement('div'); d.className = 'hu'; d.innerHTML = `<div class="clip${x?.frage ? ' fragt' : ''}" style="--bg:${['#fff0c2', '#d5e7ff', '#ffdce8', '#d2f3e2'][i % 4]}"><div class="cl-top">${i}</div><div class="cl-buehne"><div class="cl-bild"><div></div></div><p class="cl-text${i ? '' : ' erst'}">${Clip.worte(t)}</p>${x?.frage ? `<div class="cl-frage">${x.frage.map((f, k) => `<button style="${k === x.ok ? 'box-shadow:0 0 0 5px #2fae74' : ''}">${Widgets.fmt(f)}</button>`).join('')}</div>` : ''}</div></div>`; z.append(d);
+      const b = d.querySelector('.cl-bild>div'); try { Widgets.picture(p, b); const r = b.querySelector('input[type=range]'); if (r && p.bis !== undefined) { r.value = p.bis; r.dispatchEvent(new Event('input')); } } catch (e) { b.textContent = 'FEHLER ' + e.message; }
+    });
+    if (teil === 'clip') z.insertAdjacentHTML('beforeend', `<div class="hu"><div class="clip aus" style="--bg:#fff0c2"><div class="cl-buehne"><div class="cl-merk"><small>Merk dir</small><p>${Widgets.fmt(F.merk)}</p></div></div></div></div>`);
+  }
+  document.title = 'fertig';
+})();
+</script>

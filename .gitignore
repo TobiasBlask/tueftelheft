@@ -1,0 +1,29 @@
+# Erzeugte Ordner (lassen sich jederzeit neu bauen)
+# Mac-App: ./app/bauen.sh
+/Tüftelheft.app/
+# Web-App: node werkzeug/webapp.js
+/webapp/
+
+# macOS
+.DS_Store
+
+# Xcode
+xcuserdata/
+*.xcuserstate
+DerivedData/
+
+# Python
+__pycache__/
+*.pyc
+
+# Claude Code, nur lokal
+.claude/settings.local.json
+.claude/*.lock
+
+# Schlüssel und Zugangsdaten gehören nie ins Repo
+.env
+.env.*
+*.pem
+*.p8
+*.p12
+*.mobileprovision
